@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sala de café</title>
+<style>
+  :root { --bg: #f3ece1; --fg: #2e2e2c; --card: rgba(255,255,255,.92); --line: #e3d7c3; --acc: #b89b63; --ok: #5e7d4a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1d1b19; --fg: #efe8dd; --card: rgba(40,37,34,.92); --line: #3d3832; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 14px/1.45 Manrope, system-ui, sans-serif; overflow: hidden; }
+  #escena { position: fixed; inset: 0; }
+  .barra { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; pointer-events: none; z-index: 5; }
+  .pill { pointer-events: auto; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; backdrop-filter: blur(8px); box-shadow: 0 6px 20px -12px rgba(0,0,0,.4); }
+  .pill b { font-weight: 600; }
+  .punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #c0392b; margin-right: 6px; vertical-align: middle; }
+  .punto.on { background: var(--ok); }
+  button.pill { cursor: pointer; font: inherit; color: inherit; }
+  #etiquetas { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
+  .nombre { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); pointer-events: auto; cursor: pointer; }
+  .nombre.activo { background: var(--fg); color: var(--bg); }
+  .burbuja { position: absolute; transform: translate(-50%, -100%); font-size: 18px; pointer-events: none; animation: flotar 2s ease-in-out infinite; }
+  @keyframes flotar { 50% { transform: translate(-50%, -115%); } }
+  #panel { position: fixed; right: 12px; bottom: 12px; width: min(360px, calc(100% - 24px)); max-height: 55vh; overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; z-index: 6; display: none; box-shadow: 0 12px 40px -16px rgba(0,0,0,.45); }
+  #panel h2 { margin: 0 0 2px; font-size: 18px; font-weight: 500; }
+  #panel .rol { color: var(--acc); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 10px; }
+  #panel pre { white-space: pre-wrap; font: 13px/1.5 inherit; margin: 0; }
+  #panel .x { float: right; background: none; border: 0; font-size: 20px; cursor: pointer; color: inherit; }
+  .ayuda { position: fixed; left: 12px; bottom: 12px; z-index: 5; font-size: 12px; opacity: .75; }
+  @media (max-width: 600px) { .barra { font-size: 12px; } .pill { padding: 6px 10px; } }
+</style>
+</head>
+<body>
+<canvas id="escena"></canvas>
+<div id="etiquetas"></div>
+<div class="barra">
+  <span class="pill"><span class="punto" id="conexion"></span><b>Sala de café</b> · equipo AVORA</span>
+  <span class="pill" id="modo">☕ Cargando…</span>
+  <span class="pill" id="tarea">Sin tarea activa</span>
+  <button class="pill" id="demo" type="button">▶ Modo demo</button>
+</div>
+<div id="panel" role="dialog" aria-live="polite"><button class="x" id="cerrar" aria-label="Cerrar">×</button><h2 id="p-nombre"></h2><div class="rol" id="p-rol"></div><pre id="p-texto"></pre></div>
+<div class="ayuda pill">Arrastra para girar · rueda para acercar · clic en un agente para ver su daily</div>
+
+<script type="module">
+import * as THREE from './vendor/three.module.js';
+
+// ---------- Equipo ----------
+const COLORES = {
+  'reina-isabel': 0x8e2c48, obsidian: 0x6b4fa0, ana: 0x2f7d6d, beatriz: 0xd4775a, catherin: 0x3f6fb0,
+  dennis: 0xc9a227, elizabeth: 0xb05c94, francheska: 0x4f4f4f, gertrudis: 0x4b9bd1, hanna: 0x5a7d3a,
+};
+const PIEL = [0xf1c9a5, 0xe0ac80, 0xc98e64, 0x8d5a3b, 0xf5d5b8];
+const PELO = [0x2b1d14, 0x5a3a22, 0x111111, 0x9c6b3e, 0xd9b26f, 0x3b2a20];
+
+// ---------- Escena ----------
+const canvas = document.getElementById('escena');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const escena = new THREE.Scene();
+const oscuro = matchMedia('(prefers-color-scheme: dark)').matches;
+escena.background = new THREE.Color(oscuro ? 0x1d1b19 : 0xf3ece1);
+
+let zoom = 1;
+const camara = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+let anguloCam = Math.PI / 4;
+function ajustarCamara() {
+  const w = innerWidth, h = innerHeight, aspecto = w / h;
+  const tam = (w < 700 ? 13 : 10) / zoom;
+  camara.left = -tam * aspecto; camara.right = tam * aspecto; camara.top = tam; camara.bottom = -tam;
+  camara.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+function posCam() { camara.position.set(Math.sin(anguloCam) * 30, 26, Math.cos(anguloCam) * 30); camara.lookAt(0, 0, 0); }
+ajustarCamara(); posCam();
+addEventListener('resize', ajustarCamara);
+
+escena.add(new THREE.HemisphereLight(0xfff7ea, 0xb9a487, 1.5));
+const sol = new THREE.DirectionalLight(0xfff0d8, 2.2);
+sol.position.set(10, 18, 8); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
+Object.assign(sol.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16 });
+escena.add(sol);
+
+const M = (c, r = 0.8) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
+function caja(w, h, d, c, x, y, z, padre = escena) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), typeof c === 'number' ? M(c) : c);
+  m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; padre.add(m); return m;
+}
+
+// Piso en damero (estilo sala de píxeles, diseño propio)
+const N = 14;
+for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+  const t = caja(1, 0.2, 1, (i + j) % 2 ? 0xe8dcc8 : 0xdccbb0, i - N / 2 + 0.5, -0.1, j - N / 2 + 0.5);
+  t.castShadow = false;
+}
+// Paredes
+caja(N, 4, 0.3, 0xefe6d8, 0, 2, -N / 2 - 0.15);
+caja(0.3, 4, N, 0xe9dfcf, -N / 2 - 0.15, 2, 0);
+caja(N, 0.3, 0.35, 0xa47c5b, 0, 0.15, -N / 2 + 0.05);
+caja(0.35, 0.3, N, 0xa47c5b, -N / 2 + 0.05, 0.15, 0);
+// Ventana con montañas (Medellín al fondo)
+caja(5, 2.2, 0.1, 0xbfd9e6, 2, 2.4, -N / 2 + 0.02);
+for (const [x, h] of [[0.2, 0.7], [1.2, 1.1], [2.3, 0.8], [3.3, 1.2], [4.2, 0.6]]) {
+  const cerro = new THREE.Mesh(new THREE.ConeGeometry(0.8, h, 4), M(0x7c8b6a));
+  cerro.position.set(-0.3 + x, 1.3 + h / 2, -N / 2 + 0.08); cerro.rotation.y = Math.PI / 4; escena.add(cerro);
+}
+caja(5.2, 0.12, 0.2, 0xfaf7f2, 2, 1.25, -N / 2 + 0.1);
+caja(5.2, 0.12, 0.2, 0xfaf7f2, 2, 3.55, -N / 2 + 0.1);
+caja(0.12, 2.4, 0.2, 0xfaf7f2, 2, 2.4, -N / 2 + 0.1);
+// Cuadro "AVORA" y reloj
+caja(2.2, 1.2, 0.08, 0x2e2e2c, -3.6, 2.6, -N / 2 + 0.05);
+caja(1.8, 0.08, 0.05, 0xb89b63, -3.6, 2.6, -N / 2 + 0.1);
+const reloj = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.08, 24), M(0xfaf7f2)); reloj.rotation.x = Math.PI / 2; reloj.position.set(-N / 2 + 0.05, 2.8, -2); reloj.rotation.z = Math.PI / 2; escena.add(reloj);
+
+// Zona de café (esquina derecha al fondo)
+const CAFE = new THREE.Vector3(4.6, 0, 3.6);
+caja(3.2, 1, 0.9, 0x3b3936, 5.2, 0.5, -N / 2 + 0.75);
+caja(3.3, 0.08, 1, 0xf3eee6, 5.2, 1.04, -N / 2 + 0.75);
+const maquina = caja(0.7, 0.9, 0.6, 0xb89b63, 4.4, 1.5, -N / 2 + 0.75);
+caja(0.5, 0.2, 0.1, 0x2e2e2c, 4.4, 1.7, -N / 2 + 1.06);
+for (let i = 0; i < 3; i++) caja(0.18, 0.22, 0.18, 0xfaf7f2, 5.3 + i * 0.35, 1.19, -N / 2 + 0.75);
+// Vapor
+const vapor = [];
+for (let i = 0; i < 4; i++) { const v = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 })); escena.add(v); vapor.push(v); }
+// Mesa redonda del daily
+const mesa = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.1, 32), M(0xa47c5b, 0.6)); mesa.position.set(CAFE.x, 0.9, CAFE.z); mesa.castShadow = mesa.receiveShadow = true; escena.add(mesa);
+caja(0.15, 0.9, 0.15, 0x2e2e2c, CAFE.x, 0.45, CAFE.z);
+for (let i = 0; i < 4; i++) caja(0.16, 0.16, 0.16, 0xfaf7f2, CAFE.x + Math.cos(i * 1.6) * 0.8, 1.03, CAFE.z + Math.sin(i * 1.6) * 0.8);
+// Plantas
+function planta(x, z, s = 1) {
+  caja(0.5 * s, 0.5 * s, 0.5 * s, 0xfaf7f2, x, 0.25 * s, z);
+  for (let i = 0; i < 5; i++) { const h = new THREE.Mesh(new THREE.SphereGeometry(0.3 * s, 8, 6), M(i % 2 ? 0x7c8b6a : 0x62714f)); h.position.set(x + Math.cos(i) * 0.15 * s, (0.75 + i * 0.12) * s, z + Math.sin(i) * 0.15 * s); h.scale.y = 1.4; h.castShadow = true; escena.add(h); }
+}
+planta(-N / 2 + 0.8, -N / 2 + 0.8, 1.3); planta(N / 2 - 0.7, -1.5); planta(-N / 2 + 0.8, N / 2 - 1);
+// Alfombra
+caja(4.6, 0.02, 3.4, 0xc9b79c, CAFE.x, 0.01, CAFE.z).castShadow = false;
+
+// Escritorios: Reina al frente-centro, el resto en dos filas
+const PUESTOS = {
+  'reina-isabel': [-1.2, -4.2], obsidian: [-4.6, -4.2],
+  ana: [-5, -0.6], beatriz: [-2.6, -0.6], catherin: [-0.2, -0.6], dennis: [2.2, -0.6],
+  elizabeth: [-5, 2.6], francheska: [-2.6, 2.6], gertrudis: [-0.2, 2.6], hanna: [2.2, 2.6],
+};
+function escritorio(x, z, color, reina) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); escena.add(g);
+  caja(reina ? 2.2 : 1.7, 0.08, 0.9, reina ? 0x2e2e2c : 0xe8dcc8, 0, 0.95, 0, g);
+  caja(0.08, 0.95, 0.8, 0x3b3936, -(reina ? 1.05 : 0.8), 0.47, 0, g);
+  caja(0.5, 0.75, 0.8, reina ? 0xb89b63 : 0xa47c5b, reina ? 0.8 : 0.55, 0.47, 0, g);
+  caja(0.9, 0.55, 0.06, 0x222222, -0.1, 1.38, -0.25, g);
+  const pantalla = caja(0.82, 0.46, 0.02, M(0x2a3b44, 0.3), -0.1, 1.38, -0.21, g);
+  caja(0.1, 0.2, 0.1, 0x222222, -0.1, 1.05, -0.3, g);
+  caja(0.6, 0.03, 0.2, 0x444444, -0.1, 1.0, 0.1, g);
+  caja(0.14, 0.16, 0.14, color, 0.4, 1.07, 0.15, g);
+  // Silla
+  caja(0.6, 0.08, 0.6, 0x55524d, -0.1, 0.55, 0.85, g);
+  caja(0.6, 0.6, 0.08, 0x55524d, -0.1, 0.9, 1.15, g);
+  caja(0.08, 0.5, 0.08, 0x2e2e2c, -0.1, 0.28, 0.85, g);
+  return { grupo: g, pantalla, silla: new THREE.Vector3(x - 0.1, 0, z + 0.85) };
+}
+
+// Personaje voxel
+function personaje(slug, nombre, idx) {
+  const g = new THREE.Group();
+  const color = COLORES[slug] ?? 0x888888;
+  const piel = PIEL[idx % PIEL.length], pelo = PELO[(idx * 3) % PELO.length];
+  const piernaI = new THREE.Group(), piernaD = new THREE.Group();
+  piernaI.position.set(-0.13, 0.62, 0); piernaD.position.set(0.13, 0.62, 0);
+  caja(0.2, 0.62, 0.22, 0x2e2e2c, 0, -0.31, 0, piernaI); caja(0.2, 0.62, 0.22, 0x2e2e2c, 0, -0.31, 0, piernaD);
+  caja(0.22, 0.1, 0.3, 0x1b1b1b, 0, -0.6, 0.04, piernaI); caja(0.22, 0.1, 0.3, 0x1b1b1b, 0, -0.6, 0.04, piernaD);
+  g.add(piernaI, piernaD);
+  caja(0.56, 0.62, 0.32, color, 0, 0.94, 0, g);
+  const brazoI = new THREE.Group(), brazoD = new THREE.Group();
+  brazoI.position.set(-0.36, 1.2, 0); brazoD.position.set(0.36, 1.2, 0);
+  caja(0.16, 0.56, 0.18, color, 0, -0.26, 0, brazoI); caja(0.16, 0.56, 0.18, color, 0, -0.26, 0, brazoD);
+  caja(0.15, 0.12, 0.17, piel, 0, -0.58, 0, brazoI); caja(0.15, 0.12, 0.17, piel, 0, -0.58, 0, brazoD);
+  g.add(brazoI, brazoD);
+  const cabeza = new THREE.Group(); cabeza.position.set(0, 1.5, 0); g.add(cabeza);
+  caja(0.46, 0.46, 0.44, piel, 0, 0, 0, cabeza);
+  caja(0.5, 0.16, 0.48, pelo, 0, 0.24, -0.01, cabeza);
+  caja(0.5, 0.4, 0.12, pelo, 0, 0.02, -0.2, cabeza);
+  if (idx % 2 === 0) caja(0.12, 0.5, 0.16, pelo, 0, -0.18, -0.28, cabeza); // cola de caballo
+  caja(0.07, 0.07, 0.02, 0x1b1b1b, -0.1, 0.02, 0.225, cabeza); caja(0.07, 0.07, 0.02, 0x1b1b1b, 0.1, 0.02, 0.225, cabeza);
+  caja(0.14, 0.03, 0.02, 0xb0574a, 0, -0.12, 0.225, cabeza);
+  if (slug === 'reina-isabel') { // corona
+    caja(0.42, 0.1, 0.42, 0xd4af37, 0, 0.37, 0, cabeza);
+    for (const [x, z] of [[-0.16, -0.16], [0.16, -0.16], [-0.16, 0.16], [0.16, 0.16]]) caja(0.08, 0.12, 0.08, 0xd4af37, x, 0.47, z, cabeza);
+  }
+  if (slug === 'obsidian') caja(0.08, 0.08, 0.08, 0xc9b6ff, 0.26, 0.2, 0, cabeza); // cristal de memoria
+  // Taza (visible en el café)
+  const taza = caja(0.14, 0.16, 0.14, 0xfaf7f2, 0, -0.62, 0.12, brazoD); taza.visible = false;
+  // Anillo de actividad
+  const anillo = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.55, 32), new THREE.MeshBasicMaterial({ color: 0xb89b63, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
+  anillo.rotation.x = -Math.PI / 2; anillo.position.y = 0.03; anillo.visible = false; g.add(anillo);
+  g.traverse((o) => { o.userData.slug = slug; });
+  escena.add(g);
+  return { slug, nombre, g, piernaI, piernaD, brazoI, brazoD, cabeza, taza, anillo, destino: null, ruta: [], fase: Math.random() * 6, estado: 'sentado', proxCafe: 8 + Math.random() * 25 };
+}
+
+// ---------- Estado ----------
+let equipo = [];
+const agentes = new Map();
+const etiquetas = document.getElementById('etiquetas');
+let estado = { modo: 'trabajo', activo: null, tarea: null };
+let demo = false;
+
+async function iniciar() {
+  let datos;
+  try { datos = await fetch('/api/estado').then((r) => r.json()); }
+  catch { datos = { equipo: Object.keys(PUESTOS).map((s) => ({ slug: s, name: s, rol: '' })) }; }
+  equipo = datos.equipo;
+  equipo.forEach((a, i) => {
+    const [x, z] = PUESTOS[a.slug] ?? [0, 0];
+    const e = escritorio(x, z, COLORES[a.slug] ?? 0x888888, a.slug === 'reina-isabel');
+    const p = personaje(a.slug, a.name, i);
+    p.puesto = e; p.rol = a.rol;
+    p.g.position.copy(e.silla); p.g.rotation.y = Math.PI;
+    const et = document.createElement('div'); et.className = 'nombre'; et.textContent = a.name; et.onclick = () => abrirPanel(p);
+    const bu = document.createElement('div'); bu.className = 'burbuja';
+    etiquetas.append(et, bu); p.et = et; p.bu = bu;
+    agentes.set(a.slug, p);
+  });
+  aplicarEstado(datos);
+  conectar();
+}
+
+function aplicarEstado(e) {
+  estado = { ...estado, ...e };
+  document.getElementById('modo').textContent = estado.modo === 'cafe' ? '☕ Scrum con café' : '💻 Trabajando';
+  const act = estado.activo && agentes.get(estado.activo);
+  document.getElementById('tarea').textContent = act ? `${act.nombre}: ${estado.tarea ?? ''}` : (estado.tarea || 'Sin tarea activa');
+  agentes.forEach((p, i) => {
+    p.anillo.visible = estado.modo !== 'cafe' && p.slug === estado.activo;
+    p.et.classList.toggle('activo', p.anillo.visible);
+    p.puesto.pantalla.material.color.set(p.anillo.visible ? 0x6fb3c9 : 0x2a3b44);
+    if (estado.modo === 'cafe') {
+      const k = [...agentes.keys()].indexOf(p.slug), n = agentes.size;
+      const a = (k / n) * Math.PI * 2;
+      irA(p, new THREE.Vector3(CAFE.x + Math.cos(a) * 2.1, 0, CAFE.z + Math.sin(a) * 2.1), 'reunido');
+    } else if (p.estado === 'reunido' || p.estado === 'yendo-reunion') {
+      irA(p, p.puesto.silla, 'sentado');
+    }
+  });
+}
+
+function irA(p, destino, alLlegar) {
+  p.destino = destino.clone(); p.alLlegar = alLlegar;
+  p.estado = alLlegar === 'reunido' ? 'yendo-reunion' : alLlegar === 'cafe' ? 'yendo-cafe' : 'volviendo';
+}
+
+let ws, reintento = 1000;
+function conectar() {
+  const pt = document.getElementById('conexion');
+  try {
+    ws = new WebSocket(`ws://${location.host}`);
+    ws.onopen = () => { pt.classList.add('on'); reintento = 1000; };
+    ws.onmessage = (m) => { if (!demo) aplicarEstado(JSON.parse(m.data)); };
+    ws.onclose = () => { pt.classList.remove('on'); setTimeout(conectar, reintento = Math.min(reintento * 2, 15000)); };
+  } catch { pt.classList.remove('on'); }
+}
+
+// Panel con el último daily del agente
+async function abrirPanel(p) {
+  const panel = document.getElementById('panel');
+  document.getElementById('p-nombre').textContent = p.nombre;
+  document.getElementById('p-rol').textContent = p.rol || '';
+  document.getElementById('p-texto').textContent = 'Cargando…';
+  panel.style.display = 'block';
+  try { document.getElementById('p-texto').textContent = await fetch(`/api/reporte?agente=${encodeURIComponent(p.slug)}`).then((r) => r.text()); }
+  catch { document.getElementById('p-texto').textContent = 'No se pudo cargar el reporte.'; }
+}
+document.getElementById('cerrar').onclick = () => { document.getElementById('panel').style.display = 'none'; };
+
+// Clic en personajes
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+let arrastre = null, movido = false;
+canvas.addEventListener('pointerdown', (e) => { arrastre = e.clientX; movido = false; });
+addEventListener('pointermove', (e) => { if (arrastre === null) return; const dx = e.clientX - arrastre; if (Math.abs(dx) > 3) movido = true; anguloCam -= dx * 0.005; arrastre = e.clientX; posCam(); });
+addEventListener('pointerup', (e) => {
+  if (arrastre !== null && !movido) {
+    ptr.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+    ray.setFromCamera(ptr, camara);
+    const hit = ray.intersectObjects([...agentes.values()].map((p) => p.g), true)[0];
+    if (hit) abrirPanel(agentes.get(hit.object.userData.slug));
+  }
+  arrastre = null;
+});
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom = Math.max(0.6, Math.min(2.5, zoom * (e.deltaY > 0 ? 0.9 : 1.1))); ajustarCamara(); }, { passive: false });
+
+// Modo demo: rota el agente activo y cada tanto hace un daily
+document.getElementById('demo').onclick = (e) => {
+  demo = !demo; e.target.textContent = demo ? '⏸ Salir del demo' : '▶ Modo demo';
+  if (!demo) fetch('/api/estado').then((r) => r.json()).then(aplicarEstado).catch(() => {});
+};
+const ORDEN = ['catherin', 'dennis', 'ana', 'beatriz', 'elizabeth', 'hanna', 'francheska', 'gertrudis'];
+let pasoDemo = 0;
+setInterval(() => {
+  if (!demo) return;
+  pasoDemo++;
+  if (pasoDemo % 9 === 0) aplicarEstado({ modo: 'cafe', activo: null, tarea: 'Scrum con café ☕' });
+  else { const s = ORDEN[pasoDemo % ORDEN.length]; aplicarEstado({ modo: 'trabajo', activo: s, tarea: 'Tarea de demostración' }); }
+}, 5000);
+
+// ---------- Animación ----------
+const reloj3 = new THREE.Clock();
+const v = new THREE.Vector3();
+function animar() {
+  const dt = Math.min(reloj3.getDelta(), 0.05), t = reloj3.elapsedTime;
+  agentes.forEach((p) => {
+    const g = p.g;
+    // Escapadas a la cafetera cuando no es su turno
+    if (estado.modo !== 'cafe' && p.estado === 'sentado' && p.slug !== estado.activo) {
+      p.proxCafe -= dt;
+      if (p.proxCafe < 0) { p.proxCafe = 20 + Math.random() * 40; irA(p, new THREE.Vector3(4.4 + (Math.random() - 0.5) * 1.5, 0, -N / 2 + 1.9), 'cafe'); }
+    }
+    if (p.slug === estado.activo && estado.modo !== 'cafe' && p.estado !== 'sentado' && p.estado !== 'volviendo') irA(p, p.puesto.silla, 'sentado');
+
+    if (p.destino) {
+      v.subVectors(p.destino, g.position); v.y = 0;
+      const d = v.length();
+      if (d < 0.06) {
+        g.position.copy(p.destino); p.destino = null; p.estado = p.alLlegar;
+        if (p.estado === 'sentado') g.rotation.y = Math.PI;
+        if (p.estado === 'reunido') g.lookAt(CAFE.x, 0, CAFE.z);
+        if (p.estado === 'cafe') { g.rotation.y = Math.PI; p.esperaCafe = 3 + Math.random() * 2; }
+      } else {
+        v.normalize();
+        g.position.addScaledVector(v, Math.min(d, dt * 2.2));
+        g.rotation.y = Math.atan2(v.x, v.z);
+        const s = Math.sin(t * 10 + p.fase) * 0.6;
+        p.piernaI.rotation.x = s; p.piernaD.rotation.x = -s; p.brazoI.rotation.x = -s * 0.7; p.brazoD.rotation.x = s * 0.7;
+        g.position.y = Math.abs(Math.sin(t * 10 + p.fase)) * 0.05;
+      }
+    }
+    if (p.estado === 'cafe') { p.esperaCafe -= dt; p.taza.visible = true; if (p.esperaCafe < 0) irA(p, p.puesto.silla, 'sentado'); }
+    if (!p.destino) {
+      g.position.y = 0;
+      p.piernaI.rotation.x = p.piernaD.rotation.x = 0;
+      if (p.estado === 'sentado') {
+        p.taza.visible = false;
+        const tecleando = p.slug === estado.activo;
+        p.piernaI.rotation.x = p.piernaD.rotation.x = -Math.PI / 2;
+        g.position.y = -0.08;
+        p.brazoI.rotation.x = -1.1 + (tecleando ? Math.sin(t * 18 + p.fase) * 0.15 : 0);
+        p.brazoD.rotation.x = -1.1 + (tecleando ? Math.cos(t * 18 + p.fase) * 0.15 : 0);
+        p.cabeza.rotation.y = tecleando ? Math.sin(t * 2) * 0.1 : Math.sin(t * 0.5 + p.fase) * 0.3;
+      } else {
+        p.brazoI.rotation.x = 0; p.brazoD.rotation.x = p.estado === 'reunido' || p.estado === 'cafe' ? -0.9 + Math.sin(t * 1.5 + p.fase) * 0.2 : 0;
+        p.taza.visible = p.estado === 'reunido' || p.estado === 'cafe';
+        p.cabeza.rotation.y = Math.sin(t * 0.8 + p.fase) * 0.25;
+      }
+    }
+    p.anillo.material.opacity = 0.55 + Math.sin(t * 4) * 0.35;
+    // Etiquetas HTML
+    v.set(g.position.x, 2.25, g.position.z).project(camara);
+    const x = (v.x * 0.5 + 0.5) * innerWidth, y = (-v.y * 0.5 + 0.5) * innerHeight;
+    p.et.style.left = x + 'px'; p.et.style.top = y + 'px';
+    const icono = p.estado === 'reunido' ? '☕' : p.estado === 'cafe' ? '☕' : (p.slug === estado.activo ? '💻' : '');
+    p.bu.textContent = icono; p.bu.style.left = x + 'px'; p.bu.style.top = (y - 22) + 'px';
+  });
+  vapor.forEach((s, i) => { const k = (t * 0.6 + i / vapor.length) % 1; s.position.set(maquina.position.x + Math.sin(k * 6 + i) * 0.06, 2 + k * 0.9, maquina.position.z); s.material.opacity = 0.6 * (1 - k); s.scale.setScalar(0.6 + k); });
+  renderer.render(escena, camara);
+  requestAnimationFrame(animar);
+}
+iniciar().then(animar);
+</script>
+</body>
+</html>
