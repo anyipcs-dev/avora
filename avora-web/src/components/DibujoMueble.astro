@@ -1,0 +1,63 @@
+---
+// Dibujo frontal del mueble a escala, generado con sus medidas, puertas y cajones (ilustración, no foto).
+const { m } = Astro.props;
+const W = 220, H = 170, PISO = 150;
+const escala = Math.min(150 / m.medidas.ancho, 130 / m.medidas.alto);
+const w = m.medidas.ancho * escala, h = m.medidas.alto * escala;
+const x = (W - w) / 2;
+const y = m.pared ? Math.max(14, PISO - h - 40) : PISO - h;
+const cuerpo = m.categoria === 'cocina' ? '#3B3936' : '#E8DCC8';
+const frente = m.categoria === 'cocina' ? '#46433F' : '#EFE6D8';
+const linea = m.categoria === 'cocina' ? '#2A2826' : '#CDBB9E';
+const manija = '#B89B63';
+const puertas = m.puertas ?? 0, cajones = m.cajones ?? 0, entrepanos = m.entrepanos ?? 0;
+const g = 2.5;
+// Reparto vertical: cajones abajo, puertas arriba; si es abierto, entrepaños visibles.
+const altoCajones = puertas ? Math.min(h * 0.4, cajones * 18) : h;
+const zonaPuertas = cajones ? h - altoCajones : h;
+const piezas = [];
+if (puertas) {
+  const pw = w / puertas;
+  for (let i = 0; i < puertas; i++) {
+    const px = x + i * pw;
+    piezas.push({ t: 'rect', x: px + g, y: y + g, w: pw - 2 * g, h: zonaPuertas - 2 * g, f: frente });
+    const hx = i % 2 === 0 && puertas > 1 ? px + pw - 8 : px + 8;
+    piezas.push({ t: 'manija', x1: hx, y1: y + zonaPuertas * 0.4, x2: hx, y2: y + zonaPuertas * 0.4 + Math.min(18, zonaPuertas * 0.3) });
+  }
+}
+if (cajones) {
+  const y0 = puertas ? y + zonaPuertas : y;
+  const ch = (puertas ? altoCajones : h) / cajones;
+  for (let i = 0; i < cajones; i++) {
+    piezas.push({ t: 'rect', x: x + g, y: y0 + i * ch + g, w: w - 2 * g, h: ch - 2 * g, f: frente });
+    piezas.push({ t: 'manija', x1: x + w * 0.4, y1: y0 + i * ch + Math.min(8, ch / 2), x2: x + w * 0.6, y2: y0 + i * ch + Math.min(8, ch / 2) });
+  }
+}
+if (!puertas && !cajones) {
+  for (let i = 1; i <= entrepanos; i++) piezas.push({ t: 'repisa', y: y + (h / (entrepanos + 1)) * i });
+  for (let i = 0; i < entrepanos + 1; i++) {
+    const yy = y + (h / (entrepanos + 1)) * (i + 1) - 4;
+    if (h / (entrepanos + 1) > 16) piezas.push({ t: 'objeto', x: x + 8 + (i % 3) * (w / 4), y: yy - 12, w: Math.min(12, w / 6), h: 12 });
+  }
+}
+const titulo = `Ilustración a escala: ${m.nombre}, ${m.medidas.ancho} por ${m.medidas.alto} por ${m.medidas.fondo} centímetros`;
+---
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={titulo} class="dibujo">
+  <rect x="0" y="0" width={W} height={PISO} fill="#F4EEE5" />
+  <rect x="0" y={PISO} width={W} height={H - PISO} fill="#E3D6C1" />
+  {!m.pared && <ellipse cx={W / 2} cy={PISO + 2} rx={w / 2 + 6} ry="4" fill="rgba(46,46,44,.15)" />}
+  <rect x={x} y={y} width={w} height={h} fill={cuerpo} rx="2" stroke={linea} stroke-width="1" />
+  {!puertas && !cajones && <rect x={x + 4} y={y + 4} width={w - 8} height={h - 8} fill={m.categoria === 'cocina' ? '#2E2C2A' : '#F8F3EB'} />}
+  {piezas.map((p) =>
+    p.t === 'rect' ? <rect x={p.x} y={p.y} width={p.w} height={p.h} fill={p.f} rx="1.5" stroke={linea} stroke-width=".8" /> :
+    p.t === 'manija' ? <line x1={p.x1} y1={p.y1} x2={p.x2} y2={p.y2} stroke={manija} stroke-width="2.4" stroke-linecap="round" /> :
+    p.t === 'repisa' ? <rect x={x + 4} y={p.y - 2} width={w - 8} height="3" fill={cuerpo} /> :
+    <rect x={p.x} y={p.y} width={p.w} height={p.h} fill={['#A47C5B', '#B8AFA3', '#B89B63'][Math.round(p.x) % 3]} rx="1" />
+  )}
+  {m.categoria === 'cocina' && !m.pared && m.medidas.alto < 100 && <rect x={x - 4} y={y - 5} width={w + 8} height="5" fill="#F3EEE6" stroke="#D9C9AE" stroke-width=".8" />}
+  {m.colgar && <line x1={x + 8} y1={y + 14} x2={x + w - 8} y2={y + 14} stroke="#B8AFA3" stroke-width="1" stroke-dasharray="3 3" />}
+  <line x1={x} y1={H - 6} x2={x + w} y2={H - 6} stroke="#8E857A" stroke-width=".8" />
+  <line x1={x} y1={H - 9} x2={x} y2={H - 3} stroke="#8E857A" stroke-width=".8" />
+  <line x1={x + w} y1={H - 9} x2={x + w} y2={H - 3} stroke="#8E857A" stroke-width=".8" />
+</svg>
+<style>.dibujo { width: 100%; height: auto; display: block; }</style>
