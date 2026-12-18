@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://somosavora.com/contratos/mueble.schema.json",
+  "title": "Mueble básico del catálogo",
+  "description": "Contrato del catálogo /muebles/. Precios en pesos colombianos (COP), medidas en centímetros.",
+  "version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "nombre", "categoria", "descripcion", "medidas", "material", "precio"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "nombre": { "type": "string", "maxLength": 80 },
+    "categoria": { "enum": ["cocina", "habitacion"] },
+    "descripcion": { "type": "string", "maxLength": 220 },
+    "medidas": {
+      "type": "object", "additionalProperties": false, "required": ["ancho", "alto", "fondo"],
+      "properties": {
+        "ancho": { "type": "number", "minimum": 10, "maximum": 400 },
+        "alto": { "type": "number", "minimum": 10, "maximum": 300 },
+        "fondo": { "type": "number", "minimum": 10, "maximum": 120 }
+      }
+    },
+    "material": { "type": "string", "maxLength": 120 },
+    "acabados": { "type": "array", "items": { "type": "string" }, "maxItems": 8 },
+    "precio": { "type": "integer", "minimum": 0, "description": "Precio de referencia en COP." },
+    "puertas": { "type": "integer", "minimum": 0, "maximum": 6 },
+    "cajones": { "type": "integer", "minimum": 0, "maximum": 8 },
+    "entrepanos": { "type": "integer", "minimum": 0, "maximum": 10 },
+    "colgar": { "type": "boolean", "description": "Tiene tubo para colgar ropa." },
+    "pared": { "type": "boolean", "description": "Se instala colgado en la pared." }
+  }
+}

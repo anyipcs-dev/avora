@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://somosavora.com/contratos/proyecto.schema.json",
+  "title": "Proyecto de la galería",
+  "version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["titulo", "servicio", "tipo", "imagen", "necesidad"],
+  "properties": {
+    "titulo": { "type": "string", "maxLength": 100 },
+    "servicio": { "enum": ["cocinas", "closets", "entretenimiento", "escritorios", "personalizado"] },
+    "tipo": { "enum": ["instalado", "render-conceptual", "propuesta"], "description": "Honesto: instalado solo si existe y fue entregado." },
+    "imagen": { "type": "string" },
+    "imagenAntes": { "type": "string" },
+    "necesidad": { "type": "string", "maxLength": 400 },
+    "municipio": { "type": "string" },
+    "destacado": { "type": "boolean" }
+  }
+}

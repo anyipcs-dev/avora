@@ -1,0 +1,6 @@
+{
+  "indexes": [
+    { "collectionGroup": "leads", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "estado", "order": "ASCENDING" }, { "fieldPath": "creado", "order": "DESCENDING" } ] }
+  ],
+  "fieldOverrides": []
+}

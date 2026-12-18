@@ -1,0 +1,44 @@
+// npm run test:api — pruebas del endpoint de leads (Ana).
+import { test, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { procesarLead, reiniciarLimite } from '../api/_lib/procesar.js';
+
+const valido = { nombre: 'Persona de prueba', whatsapp: '+57 300 000 0000', municipio: 'Envigado', tipoProyecto: 'cocina', descripcion: 'Cocina pequeña, quiero más almacenamiento.', aceptaDatos: true };
+const guardados = [];
+const guardar = async (lead, fotos) => { guardados.push({ lead, fotos }); return 'id-' + guardados.length; };
+const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]).toString('base64');
+
+beforeEach(() => { reiniciarLimite(); guardados.length = 0; });
+
+test('lead válido → 201 y se guarda', async () => {
+  const r = await procesarLead(valido, { ip: '1', guardar });
+  assert.equal(r.status, 201); assert.equal(guardados.length, 1);
+  assert.equal(guardados[0].lead.whatsapp, '+573000000000');
+});
+test('lead inválido → 400 con errores', async () => {
+  const r = await procesarLead({ ...valido, whatsapp: 'abc', tipoProyecto: 'piscina' }, { ip: '1', guardar });
+  assert.equal(r.status, 400); assert.ok(r.json.errores.length >= 2); assert.equal(guardados.length, 0);
+});
+test('sin autorización de datos → 400', async () => {
+  assert.equal((await procesarLead({ ...valido, aceptaDatos: false }, { ip: '1', guardar })).status, 400);
+});
+test('campos extra → 400', async () => {
+  assert.equal((await procesarLead({ ...valido, admin: true }, { ip: '1', guardar })).status, 400);
+});
+test('honeypot lleno → 201 falso, no se guarda', async () => {
+  const r = await procesarLead({ ...valido, empresa: 'bot' }, { ip: '1', guardar });
+  assert.equal(r.status, 201); assert.equal(guardados.length, 0);
+});
+test('más de 5 envíos en 10 min → 429', async () => {
+  for (let i = 0; i < 5; i++) assert.equal((await procesarLead(valido, { ip: '9', guardar })).status, 201);
+  assert.equal((await procesarLead(valido, { ip: '9', guardar })).status, 429);
+});
+test('foto PNG válida se acepta; foto falsa se rechaza', async () => {
+  assert.equal((await procesarLead({ ...valido, fotos: [{ nombre: 'a.png', tipo: 'image/png', datos: png }] }, { ip: '2', guardar })).status, 201);
+  const falsa = Buffer.from('<script>alert(1)</script>').toString('base64');
+  assert.equal((await procesarLead({ ...valido, fotos: [{ nombre: 'x.png', tipo: 'image/png', datos: falsa }] }, { ip: '3', guardar })).status, 400);
+});
+test('texto se limpia de < >', async () => {
+  await procesarLead({ ...valido, descripcion: 'Hola <b>cocina</b> pequeña ok' }, { ip: '4', guardar });
+  assert.ok(!guardados[0].lead.descripcion.includes('<'));
+});

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://somosavora.com/contratos/lead.schema.json",
+  "title": "Lead — solicitud de asesoría",
+  "description": "Contrato entre el formulario (frontend), /api/leads (backend) y la colección leads (Firestore).",
+  "version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["nombre", "whatsapp", "municipio", "tipoProyecto", "descripcion", "aceptaDatos"],
+  "properties": {
+    "nombre": { "type": "string", "minLength": 2, "maxLength": 80 },
+    "whatsapp": { "type": "string", "pattern": "^[+]?[0-9 ]{10,16}$", "description": "Celular con o sin indicativo (+57)." },
+    "municipio": { "type": "string", "minLength": 2, "maxLength": 60 },
+    "tipoProyecto": { "enum": ["cocina", "closet", "entretenimiento", "escritorio", "personalizado", "no-se-aun"] },
+    "descripcion": { "type": "string", "minLength": 10, "maxLength": 1200 },
+    "fotos": {
+      "type": "array", "maxItems": 3,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["nombre", "tipo", "datos"],
+        "properties": {
+          "nombre": { "type": "string", "maxLength": 120 },
+          "tipo": { "enum": ["image/jpeg", "image/png", "image/webp"] },
+          "datos": { "type": "string", "contentEncoding": "base64", "maxLength": 1400000, "description": "Imagen comprimida en el navegador (≤ ~1 MB)." }
+        }
+      }
+    },
+    "aceptaDatos": { "const": true, "description": "Autorización de tratamiento de datos (Ley 1581 de 2012)." },
+    "origen": { "type": "string", "maxLength": 120, "description": "Página desde la que se envió." }
+  }
+}
