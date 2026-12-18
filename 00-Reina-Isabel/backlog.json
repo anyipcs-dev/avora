@@ -93,8 +93,10 @@
       ],
       "titulo": "Repositorio git + GitHub privado",
       "verificacion": "bash 06-Francheska-Git/publicar-github.sh",
-      "estado": "pendiente",
-      "requiereDueno": "gh auth login"
+      "estado": "hecha",
+      "requiereDueno": "gh auth login",
+      "terminada": "2026-12-18T23:56:32.740Z",
+      "resumen": "Repositorio github.com/anyipcs-dev/avora con 12 commits en main."
     },
     {
       "id": "T8",
