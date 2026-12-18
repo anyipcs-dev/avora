@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chat de memoria</title>
+<style>
+:root{--bg:#faf7f2;--fg:#2e2e2c;--card:#fff;--line:#e8dcc8;--acc:#a47c5b}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1c1a;--fg:#eee8df;--card:#272522;--line:#3a3631;--acc:#c9a27e}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Manrope,system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:16px}
+h1{font-weight:400;letter-spacing:.04em}
+#log{display:flex;flex-direction:column;gap:12px;margin:16px 0}
+.m{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;white-space:pre-wrap}
+.yo{align-self:flex-end;background:var(--acc);color:#fff;border:0}
+.f{font-size:12px;opacity:.7;margin-top:6px}
+form{display:flex;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:8px 0}
+input{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit}
+button{padding:12px 18px;border:0;border-radius:10px;background:var(--fg);color:var(--bg);font:inherit;cursor:pointer}
+</style></head><body><main>
+<h1>🧠 Memoria del equipo</h1>
+<p id="n">Cargando notas…</p>
+<div id="log"></div>
+<form id="f"><input id="q" placeholder="¿Qué decidimos sobre…?" autocomplete="off"><button>Preguntar</button></form>
+</main><script>
+const log=document.getElementById('log');
+fetch('/api/notas').then(r=>r.json()).then(n=>document.getElementById('n').textContent=n.length+' notas en la bóveda');
+function add(t,c,f){const d=document.createElement('div');d.className='m '+(c||'');d.textContent=t;if(f){const s=document.createElement('div');s.className='f';s.textContent='Fuentes: '+f.join(', ');d.append(s)}log.append(d);d.scrollIntoView()}
+document.getElementById('f').onsubmit=async e=>{e.preventDefault();const q=document.getElementById('q');if(!q.value.trim())return;add(q.value,'yo');const p=q.value;q.value='';add('Pensando…');
+const r=await fetch('/api/preguntar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pregunta:p})}).then(r=>r.json());log.lastChild.remove();add(r.respuesta,'',r.fuentes)}
+</script></body></html>
