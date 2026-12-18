@@ -1,0 +1,16 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+.astro/
+.vercel/
+.firebase/
+*.log
+.playwright-profiles/
+00-Obsidian/vault/.obsidian/workspace*.json
+.cache/
+# Reportes generados por las pruebas (se regeneran con npm run test:ux)
+05-Elizabeth-UXUI/reportes/capturas/
+05-Elizabeth-UXUI/reportes/playwright/
+test-results/

@@ -1,0 +1,44 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "avora-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "avora-web",
+        "run",
+        "dev"
+      ],
+      "port": 4321
+    },
+    {
+      "name": "sala-cafe",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "sala-cafe/server.mjs"
+      ],
+      "port": 4330
+    },
+    {
+      "name": "memoria-chat",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "00-Obsidian/chat/server.mjs"
+      ],
+      "port": 4320
+    },
+    {
+      "name": "sitio-avora",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--yes",
+        "serve@14.2.4",
+        "sitio-avora",
+        "-l",
+        "5500"
+      ],
+      "port": 5500
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+[
+  {
+    "slug": "reina-isabel",
+    "dir": "00-Reina-Isabel",
+    "name": "Reina Isabel",
+    "rol": "Líder y orquestadora del equipo",
+    "n": 0,
+    "mcp": [
+      "memoria"
+    ]
+  },
+  {
+    "slug": "obsidian",
+    "dir": "00-Obsidian",
+    "name": "Obsidian",
+    "rol": "Memoria del equipo",
+    "n": 0,
+    "mcp": [
+      "memoria"
+    ]
+  },
+  {
+    "slug": "ana",
+    "dir": "01-Ana-Backend",
+    "name": "Ana",
+    "rol": "Backend",
+    "n": 1,
+    "mcp": [
+      "memoria",
+      "avora-builder"
+    ]
+  },
+  {
+    "slug": "beatriz",
+    "dir": "02-Beatriz-Frontend",
+    "name": "Beatriz",
+    "rol": "Frontend y diseño 3D",
+    "n": 2,
+    "mcp": [
+      "memoria",
+      "playwright-beatriz"
+    ]
+  },
+  {
+    "slug": "catherin",
+    "dir": "03-Catherin-APIs",
+    "name": "Catherin",
+    "rol": "APIs y contratos JSON",
+    "n": 3,
+    "mcp": [
+      "memoria"
+    ]
+  },
+  {
+    "slug": "dennis",
+    "dir": "04-Dennis-BaseDatos",
+    "name": "Dennis",
+    "rol": "Base de datos (Firebase)",
+    "n": 4,
+    "mcp": [
+      "memoria",
+      "playwright-dennis"
+    ]
+  },
+  {
+    "slug": "elizabeth",
+    "dir": "05-Elizabeth-UXUI",
+    "name": "Elizabeth",
+    "rol": "UX/UI",
+    "n": 5,
+    "mcp": [
+      "memoria",
+      "playwright-elizabeth"
+    ]
+  },
+  {
+    "slug": "francheska",
+    "dir": "06-Francheska-Git",
+    "name": "Francheska",
+    "rol": "Git y GitHub",
+    "n": 6,
+    "mcp": [
+      "memoria",
+      "playwright-francheska"
+    ]
+  },
+  {
+    "slug": "gertrudis",
+    "dir": "07-Gertrudis-Nube",
+    "name": "Gertrudis",
+    "rol": "Nube y despliegue",
+    "n": 7,
+    "mcp": [
+      "memoria",
+      "playwright-gertrudis"
+    ]
+  },
+  {
+    "slug": "hanna",
+    "dir": "08-Hanna-Seguridad",
+    "name": "Hanna",
+    "rol": "Ciberseguridad",
+    "n": 8,
+    "mcp": [
+      "memoria",
+      "playwright-hanna"
+    ]
+  }
+]

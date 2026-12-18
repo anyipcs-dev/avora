@@ -1,0 +1,82 @@
+{
+  "mcpServers": {
+    "playwright-beatriz": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.86",
+        "--browser",
+        "chromium",
+        "--user-data-dir",
+        ".playwright-profiles/beatriz"
+      ]
+    },
+    "playwright-dennis": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.86",
+        "--browser",
+        "chromium",
+        "--user-data-dir",
+        ".playwright-profiles/dennis"
+      ]
+    },
+    "playwright-elizabeth": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.86",
+        "--browser",
+        "chromium",
+        "--user-data-dir",
+        ".playwright-profiles/elizabeth"
+      ]
+    },
+    "playwright-francheska": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.86",
+        "--browser",
+        "chromium",
+        "--user-data-dir",
+        ".playwright-profiles/francheska"
+      ]
+    },
+    "playwright-gertrudis": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.86",
+        "--browser",
+        "chromium",
+        "--user-data-dir",
+        ".playwright-profiles/gertrudis"
+      ]
+    },
+    "playwright-hanna": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.86",
+        "--browser",
+        "chromium",
+        "--user-data-dir",
+        ".playwright-profiles/hanna"
+      ]
+    },
+    "memoria": {
+      "command": "node",
+      "args": [
+        "00-Obsidian/memory-mcp/server.mjs"
+      ]
+    },
+    "avora-builder": {
+      "command": "node",
+      "args": [
+        "01-Ana-Backend/mcp-avora-builder/server.mjs"
+      ]
+    }
+  }
+}
