@@ -1,0 +1,148 @@
+{
+  "proyecto": "AVORA — somosavora.com",
+  "sprint": 1,
+  "tareas": [
+    {
+      "id": "T1",
+      "agente": "catherin",
+      "historias": [
+        "HU-05",
+        "HU-06"
+      ],
+      "titulo": "Contratos JSON Schema lead/proyecto/servicio",
+      "verificacion": "cd avora-web && npm run contratos",
+      "estado": "hecha",
+      "terminada": "2026-12-05T21:12:16.214Z",
+      "resumen": "Contratos lead/proyecto/servicio con ejemplos y validador; npm run contratos en verde."
+    },
+    {
+      "id": "T2",
+      "agente": "dennis",
+      "historias": [
+        "HU-07"
+      ],
+      "titulo": "Reglas Firestore y Storage + firebase.json",
+      "verificacion": "node -e \"require('fs').accessSync('avora-web/firestore.rules')\"",
+      "estado": "hecha",
+      "terminada": "2026-12-05T21:12:16.215Z",
+      "resumen": "Reglas Firestore/Storage cerradas, índices y firebase.json; modelo en 04-Dennis-BaseDatos/MODELO-DATOS.md. Falta firebase deploy (requiere login del dueño).",
+      "requiereDueno": "firebase login + crear proyecto Firebase (para desplegar las reglas)"
+    },
+    {
+      "id": "T3",
+      "agente": "ana",
+      "historias": [
+        "HU-06",
+        "HU-07"
+      ],
+      "titulo": "Endpoint /api/leads",
+      "verificacion": "cd avora-web && npm run test:api",
+      "estado": "hecha",
+      "terminada": "2026-12-05T21:12:16.215Z",
+      "resumen": "POST /api/leads con validación por contrato, honeypot, límite por IP, fotos verificadas; 8/8 pruebas."
+    },
+    {
+      "id": "T4",
+      "agente": "beatriz",
+      "historias": [
+        "HU-01",
+        "HU-02",
+        "HU-03",
+        "HU-04",
+        "HU-05",
+        "HU-08",
+        "HU-09"
+      ],
+      "titulo": "Sitio Astro + hero Three.js",
+      "verificacion": "cd avora-web && npm run build",
+      "estado": "hecha",
+      "terminada": "2026-12-05T21:12:16.215Z",
+      "resumen": "Sitio Astro de 13 páginas + hero Three.js + formulario + WhatsApp + SEO; build OK."
+    },
+    {
+      "id": "T5",
+      "agente": "elizabeth",
+      "historias": [
+        "HU-01",
+        "HU-02",
+        "HU-06"
+      ],
+      "titulo": "Recorrido UX con Playwright",
+      "verificacion": "cd avora-web && npm run test:ux",
+      "estado": "hecha",
+      "terminada": "2026-12-05T21:12:16.215Z",
+      "resumen": "32/32 pruebas UX en móvil y escritorio; informe en 05-Elizabeth-UXUI/reportes."
+    },
+    {
+      "id": "T6",
+      "agente": "hanna",
+      "historias": [
+        "HU-10"
+      ],
+      "titulo": "Auditoría de seguridad",
+      "verificacion": "bash 08-Hanna-Seguridad/auditoria.sh",
+      "estado": "hecha",
+      "terminada": "2026-12-05T21:12:16.215Z",
+      "resumen": "0 hallazgos altos; Astro actualizado a 7.4.13 por vulnerabilidad crítica."
+    },
+    {
+      "id": "T7",
+      "agente": "francheska",
+      "historias": [
+        "HU-11"
+      ],
+      "titulo": "Repositorio git + GitHub privado",
+      "verificacion": "bash 06-Francheska-Git/publicar-github.sh",
+      "estado": "pendiente",
+      "requiereDueno": "gh auth login"
+    },
+    {
+      "id": "T8",
+      "agente": "gertrudis",
+      "historias": [
+        "HU-11"
+      ],
+      "titulo": "Deploy preview Vercel + guía DNS",
+      "verificacion": "bash 07-Gertrudis-Nube/desplegar-vercel.sh",
+      "estado": "pendiente",
+      "requiereDueno": "vercel login"
+    },
+    {
+      "id": "T9",
+      "agente": "catherin",
+      "historias": [
+        "HU-12"
+      ],
+      "titulo": "Contrato mueble.schema.json",
+      "verificacion": "cd avora-web && npm run contratos",
+      "estado": "hecha",
+      "terminada": "2026-12-18T23:43:29.192Z",
+      "resumen": "Contrato mueble.schema.json + 16 muebles validados."
+    },
+    {
+      "id": "T10",
+      "agente": "beatriz",
+      "historias": [
+        "HU-12",
+        "HU-13"
+      ],
+      "titulo": "Página /muebles/ con buscador",
+      "verificacion": "cd avora-web && npm run build",
+      "estado": "hecha",
+      "terminada": "2026-12-18T23:43:29.192Z",
+      "resumen": "Página /muebles/ con buscador, filtro por categoría, orden por precio y URL compartible."
+    },
+    {
+      "id": "T11",
+      "agente": "elizabeth",
+      "historias": [
+        "HU-13"
+      ],
+      "titulo": "Pruebas UX del buscador de muebles",
+      "verificacion": "cd avora-web && npm run test:ux",
+      "estado": "hecha",
+      "terminada": "2026-12-18T23:43:29.192Z",
+      "resumen": "40/40 pruebas UX (incluye 3 del buscador)."
+    }
+  ]
+}
