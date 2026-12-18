@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITIO } from '../data/sitio.js';
+---
+<Base titulo="Política de tratamiento de datos | AVORA" descripcion="Cómo AVORA trata los datos personales que compartes en somosavora.com.">
+  <section class="seccion">
+    <div class="contenedor texto">
+      <p class="antetitulo">Legal</p>
+      <h1>Tratamiento de datos personales</h1>
+      <p class="aviso"><strong>Texto provisional.</strong> Esta política debe ser revisada y completada por AVORA (razón social, NIT y dirección) conforme a la Ley 1581 de 2012 y el Decreto 1377 de 2013 antes de publicar el sitio.</p>
+      <h2>Qué datos recogemos</h2>
+      <p>Nombre, número de WhatsApp, municipio, tipo de proyecto, descripción y, si decides compartirlas, fotografías de tu espacio.</p>
+      <h2>Para qué los usamos</h2>
+      <p>Para contactarte, entender tu proyecto, preparar una propuesta y hacer seguimiento comercial. No vendemos ni cedemos tus datos a terceros.</p>
+      <h2>Tus derechos</h2>
+      <p>Puedes conocer, actualizar, rectificar y solicitar la supresión de tus datos, o revocar la autorización, escribiendo a <a href={`mailto:${SITIO.correo}`}>{SITIO.correo}</a>.</p>
+      <h2>Seguridad</h2>
+      <p>Los datos se almacenan en servicios con acceso restringido al equipo de AVORA.</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .texto { max-width: 760px; }
+  h2 { font-size: 1.4rem; font-weight: 400; margin-top: 1.6em; }
+  p { color: var(--grafito-suave); }
+  .aviso { background: var(--arena); border-radius: 10px; padding: 14px 16px; color: var(--grafito); }
+</style>

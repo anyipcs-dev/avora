@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.vercel/
+.firebase/
+.env
+.env.*
+!.env.example
+.leads-dev/
+test-results/
+playwright-report/

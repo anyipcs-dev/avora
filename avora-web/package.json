@@ -1,0 +1,30 @@
+{
+  "name": "avora-web",
+  "private": true,
+  "type": "module",
+  "description": "Sitio web de AVORA — somosavora.com",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "contratos": "node scripts/contratos.mjs",
+    "test:api": "node --test test/api.test.mjs",
+    "test:ux": "playwright test",
+    "exportar": "node scripts/exportar.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
+    "@fontsource/manrope": "^5.2.8",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "astro": "^7.4.13",
+    "firebase-admin": "^14.5.1",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1"
+  },
+  "overrides": {
+    "sharp": "0.35.5"
+  }
+}

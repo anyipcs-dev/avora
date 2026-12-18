@@ -1,0 +1,62 @@
+@import '@fontsource/manrope/300.css';
+@import '@fontsource/manrope/400.css';
+@import '@fontsource/manrope/500.css';
+
+/* Paleta PROVISIONAL: reemplazar con los valores exactos del logo oficial de AVORA. */
+:root {
+  --blanco-calido: #FAF7F2;
+  --arena: #E8DCC8;
+  --beige: #D9C9AE;
+  --greige: #B8AFA3;
+  --madera: #A47C5B;
+  --grafito: #2E2E2C;
+  --grafito-suave: #55524D;
+  --dorado-mate: #B89B63;
+  --linea: #E6DDCF;
+  --blanco: #FFFFFF;
+  --fuente: 'Avenir Next', 'Avenir', 'Manrope', system-ui, sans-serif;
+  --radio: 14px;
+  --sombra: 0 18px 40px -24px rgba(46, 46, 44, .35);
+  --ancho: 1180px;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: clip; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+body { margin: 0; background: var(--blanco-calido); color: var(--grafito); font-family: var(--fuente); font-weight: 400; font-size: 17px; line-height: 1.65; overflow-x: hidden; }
+img, svg, canvas { display: block; max-width: 100%; }
+a { color: inherit; }
+h1, h2, h3 { font-weight: 300; line-height: 1.15; letter-spacing: -.01em; margin: 0 0 .5em; text-wrap: balance; }
+h1 { font-size: clamp(2.2rem, 5.6vw, 4.2rem); }
+h2 { font-size: clamp(1.8rem, 3.8vw, 2.9rem); }
+h3 { font-size: 1.3rem; font-weight: 400; }
+p { margin: 0 0 1em; text-wrap: pretty; }
+.contenedor { width: min(100% - 32px, var(--ancho)); margin-inline: auto; }
+.seccion { padding-block: clamp(64px, 10vw, 128px); }
+.seccion--arena { background: var(--arena); }
+.seccion--oscura { background: var(--grafito); color: var(--blanco-calido); }
+.antetitulo { display: inline-flex; align-items: center; gap: 10px; font-size: .78rem; letter-spacing: .22em; text-transform: uppercase; color: var(--madera); font-weight: 500; margin-bottom: 18px; }
+.antetitulo::before { content: ''; width: 28px; height: 1px; background: var(--dorado-mate); }
+.lead { font-size: clamp(1.05rem, 1.6vw, 1.2rem); color: var(--grafito-suave); font-weight: 300; max-width: 60ch; }
+.seccion--oscura .lead { color: #D8D1C6; }
+
+.boton { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 14px 26px; border-radius: 999px; font: 500 .98rem var(--fuente); text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: transform .2s ease, background .2s ease, color .2s ease; }
+.boton:hover { transform: translateY(-1px); }
+.boton:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--dorado-mate); outline-offset: 3px; }
+.boton--primario { background: var(--grafito); color: var(--blanco-calido); }
+.boton--primario:hover { background: #000; }
+.boton--secundario { border-color: var(--grafito); color: var(--grafito); background: transparent; }
+.boton--secundario:hover { background: var(--grafito); color: var(--blanco-calido); }
+.boton--claro { background: var(--blanco-calido); color: var(--grafito); }
+.botones { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.etiqueta { display: inline-block; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; background: rgba(250, 247, 242, .92); color: var(--grafito); border: 1px solid var(--linea); font-weight: 500; }
+.etiqueta--instalado { background: var(--grafito); color: var(--blanco-calido); border-color: var(--grafito); }
+
+.revelar { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s ease; }
+.revelar.visible { opacity: 1; transform: none; }
+.no-js .revelar { opacity: 1; transform: none; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.saltar { position: absolute; left: 16px; top: -60px; background: var(--grafito); color: #fff; padding: 10px 16px; border-radius: 8px; z-index: 100; }
+.saltar:focus { top: 12px; }

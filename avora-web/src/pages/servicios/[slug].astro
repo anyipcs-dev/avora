@@ -1,0 +1,86 @@
+---
+import Base from '../../layouts/Base.astro';
+import CTA from '../../components/CTA.astro';
+import Proceso from '../../components/Proceso.astro';
+import Formulario from '../../components/Formulario.astro';
+import { SERVICIOS } from '../../data/servicios.js';
+import { SITIO } from '../../data/sitio.js';
+import { enlaceWhatsapp } from '../../lib/whatsapp.js';
+
+export function getStaticPaths() {
+  return SERVICIOS.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+}
+const { s } = Astro.props;
+const TIPO = { cocinas: 'cocina', closets: 'closet', entretenimiento: 'entretenimiento', escritorios: 'escritorio', personalizado: 'personalizado' };
+const otros = SERVICIOS.filter((x) => x.slug !== s.slug);
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'Service', name: s.nombre, description: s.seoDescripcion,
+  provider: { '@type': 'HomeAndConstructionBusiness', name: 'AVORA', url: SITIO.url },
+  areaServed: SITIO.zonas.map((z) => ({ '@type': 'Place', name: `${z}, Antioquia, Colombia` })),
+};
+---
+<Base titulo={s.seoTitulo} descripcion={s.seoDescripcion} imagen={s.imagen} jsonld={jsonld}>
+  <section class="cabeza">
+    <div class="contenedor dos">
+      <div>
+        <p class="antetitulo"><a href="/servicios/">Servicios</a></p>
+        <h1>{s.nombre}</h1>
+        <p class="lead">{s.intro}</p>
+        <div class="botones">
+          <a class="boton boton--primario" href={enlaceWhatsapp(`Me interesa: ${s.nombre}.`)} data-wa={`servicio-${s.clave}`} rel="noopener" target={SITIO.whatsapp ? '_blank' : undefined}>{s.cta}</a>
+          <a class="boton boton--secundario" href="#asesoria">Dejar mis datos</a>
+        </div>
+      </div>
+      <div class="img"><img src={s.imagen} alt={`Ilustración conceptual: ${s.nombre.toLowerCase()}`} width="1200" height="800" fetchpriority="high" /><span class="etiqueta">Ilustración conceptual</span></div>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="contenedor tres">
+      <div class="bloque revelar"><h2>Lo que resolvemos</h2><ul>{s.problemas.map((p) => <li>{p}</li>)}</ul></div>
+      <div class="bloque revelar"><h2>Beneficios</h2><ul>{s.beneficios.map((p) => <li>{p}</li>)}</ul></div>
+      <div class="bloque revelar"><h2>Posibles soluciones</h2><ul class="chips">{s.soluciones.map((p) => <li>{p}</li>)}</ul></div>
+    </div>
+    <div class="contenedor"><p class="nota">Materiales, herrajes y accesorios se eligen según el diseño y el presupuesto de cada proyecto. Trabajamos principalmente con melamina RH.</p></div>
+  </section>
+
+  <Proceso titulo="Del primer mensaje a la instalación." />
+
+  <section class="seccion seccion--arena" id="asesoria">
+    <div class="contenedor angosto">
+      <p class="antetitulo">Solicita asesoría</p>
+      <h2>Cuéntanos sobre tu {s.nombre.toLowerCase().replace(' a medida', '')}.</h2>
+      <Formulario tipo={TIPO[s.clave]} />
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="contenedor">
+      <h2 class="otros-t">Otros servicios</h2>
+      <ul class="otros">{otros.map((o) => <li><a href={`/servicios/${o.slug}/`}>{o.nombre}</a></li>)}</ul>
+    </div>
+  </section>
+  <CTA />
+</Base>
+<style>
+  .cabeza { padding: clamp(40px, 7vw, 88px) 0; background: linear-gradient(180deg, var(--blanco-calido), var(--arena)); }
+  .antetitulo a { text-decoration: none; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 72px); align-items: center; }
+  .lead { margin-bottom: 28px; }
+  .img { position: relative; border-radius: 22px; overflow: hidden; box-shadow: var(--sombra); }
+  .img .etiqueta { position: absolute; left: 14px; top: 14px; }
+  .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .bloque { background: var(--blanco); border: 1px solid var(--linea); border-radius: var(--radio); padding: 28px; }
+  .bloque h2 { font-size: 1.4rem; font-weight: 400; }
+  .bloque ul { padding-left: 1.1em; margin: 0; color: var(--grafito-suave); display: grid; gap: 8px; font-size: .96rem; }
+  .bloque li::marker { color: var(--dorado-mate); }
+  .chips { list-style: none; padding: 0 !important; display: flex !important; flex-wrap: wrap; gap: 8px !important; }
+  .chips li { border: 1px solid var(--linea); border-radius: 999px; padding: 6px 12px; background: var(--blanco-calido); font-size: .88rem; }
+  .nota { margin-top: 24px; font-size: .88rem; color: var(--grafito-suave); }
+  .angosto { max-width: 820px; }
+  .otros-t { font-size: 1.5rem; }
+  .otros { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .otros a { display: inline-block; padding: 10px 18px; border: 1px solid var(--grafito); border-radius: 999px; text-decoration: none; }
+  .otros a:hover { background: var(--grafito); color: var(--blanco-calido); }
+  @media (max-width: 880px) { .dos, .tres { grid-template-columns: 1fr; } }
+</style>

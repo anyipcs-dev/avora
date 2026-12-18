@@ -1,0 +1,19 @@
+---
+// PROVISIONAL: logotipo tipográfico temporal. Reemplazar por el logo oficial
+// (colócalo en /public/logo/avora.svg y cambia SITIO.logoProvisional a false).
+import { SITIO } from '../data/sitio.js';
+const { claro = false } = Astro.props;
+---
+{SITIO.logoProvisional ? (
+  <span class:list={['logo', { claro }]} data-provisional="logo" aria-label="AVORA">
+    <span class="marca">AVORA</span>
+  </span>
+) : (
+  <img src="/logo/avora.svg" alt="AVORA" class="logo-img" width="132" height="40" />
+)}
+<style>
+  .logo { display: inline-flex; align-items: baseline; gap: 8px; }
+  .marca { font-weight: 300; letter-spacing: .42em; font-size: 1.15rem; margin-right: -.42em; }
+  .claro { color: var(--blanco-calido); }
+  .logo-img { height: 40px; width: auto; }
+</style>

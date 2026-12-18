@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Servicios from '../components/Servicios.astro';
+import Beneficios from '../components/Beneficios.astro';
+import Proyectos from '../components/Proyectos.astro';
+import Proceso from '../components/Proceso.astro';
+import CTA from '../components/CTA.astro';
+import Formulario from '../components/Formulario.astro';
+import Icono from '../components/Icono.astro';
+import { SITIO } from '../data/sitio.js';
+import { enlaceWhatsapp } from '../lib/whatsapp.js';
+---
+<Base titulo="Cocinas integrales y muebles a medida en Medellín | AVORA" descripcion="AVORA diseña cocinas integrales, clósets y muebles a medida en melamina RH para apartamentos pequeños en Medellín, Valle de Aburrá y Oriente Antioqueño.">
+  <Hero />
+
+  <section class="seccion presentacion">
+    <div class="contenedor dos">
+      <div class="img revelar">
+        <img src="/img/ambiente.svg" alt="Ilustración conceptual de una sala comedor contemporánea en un apartamento pequeño" width="1200" height="800" loading="lazy" />
+        <span class="etiqueta">Ilustración conceptual</span>
+      </div>
+      <div class="revelar">
+        <p class="antetitulo">Sobre AVORA</p>
+        <h2>Diseñamos pensando en cómo vives.</h2>
+        <p class="lead">Cada hogar es diferente. Por eso, creamos soluciones personalizadas que aprovechan cada espacio, combinando diseño, funcionalidad y calidad para hacer realidad el hogar que imaginas.</p>
+        <a class="enlace" href="/nosotros/">Conoce AVORA <Icono nombre="flecha" tam={18} /></a>
+      </div>
+    </div>
+  </section>
+
+  <Servicios />
+  <Beneficios />
+
+  <section class="seccion seccion--arena">
+    <div class="contenedor">
+      <header class="cab revelar">
+        <p class="antetitulo">Proyectos destacados</p>
+        <h2>Ideas que muestran lo que tu espacio puede ser.</h2>
+        <p class="lead">Estamos construyendo nuestro portafolio. Cada imagen indica si es un proyecto instalado, un render conceptual o una propuesta de diseño.</p>
+      </header>
+      <Proyectos soloDestacados />
+      <p class="ver"><a class="boton boton--secundario" href="/proyectos/">Conoce nuestros proyectos</a></p>
+    </div>
+  </section>
+
+  <Proceso />
+  <CTA />
+
+  <section class="seccion" id="contacto">
+    <div class="contenedor dos contacto">
+      <div class="revelar">
+        <p class="antetitulo">Contacto</p>
+        <h2>Cuéntanos tu proyecto.</h2>
+        <p class="lead">Escríbenos por WhatsApp o déjanos tus datos y te contactamos. Si tienes fotos o medidas aproximadas, mejor.</p>
+        <ul class="datos">
+          <li><Icono nombre="whatsapp" tam={20} /><a href={enlaceWhatsapp()} data-wa="contacto-inicio" rel="noopener" target={SITIO.whatsapp ? '_blank' : undefined}>Escríbenos por WhatsApp</a></li>
+          <li><Icono nombre="correo" tam={20} /><a href={`mailto:${SITIO.correo}`}>{SITIO.correo}</a></li>
+          <li><Icono nombre="instagram" tam={20} /><a href={SITIO.instagram.url} rel="noopener" target="_blank">{SITIO.instagram.usuario}</a></li>
+          <li><Icono nombre="ubicacion" tam={20} /><span>{SITIO.cobertura}</span></li>
+        </ul>
+      </div>
+      <div class="revelar"><Formulario /></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 88px); align-items: center; }
+  @media (max-width: 880px) { .dos { grid-template-columns: 1fr; } }
+  .img { position: relative; border-radius: 22px; overflow: hidden; aspect-ratio: 4 / 3; }
+  .img img { width: 100%; height: 100%; object-fit: cover; }
+  .img .etiqueta { position: absolute; left: 14px; top: 14px; }
+  .enlace { display: inline-flex; gap: 8px; align-items: center; text-decoration: none; font-weight: 500; border-bottom: 1px solid var(--dorado-mate); padding-bottom: 3px; }
+  .cab { max-width: 720px; margin-bottom: 44px; }
+  .ver { margin-top: 44px; text-align: center; }
+  .contacto { align-items: start; }
+  .datos { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
+  .datos li { display: flex; gap: 12px; align-items: flex-start; overflow-wrap: anywhere; }
+  .datos :global(svg) { flex: none; color: var(--madera); margin-top: 3px; }
+  .datos a { text-decoration: none; border-bottom: 1px solid var(--linea); }
+</style>

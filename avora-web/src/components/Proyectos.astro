@@ -1,0 +1,32 @@
+---
+import { getCollection, render } from 'astro:content';
+const { soloDestacados = false } = Astro.props;
+const ETIQUETA = { instalado: 'Proyecto instalado', 'render-conceptual': 'Render conceptual', propuesta: 'Propuesta de diseño' };
+let proyectos = await getCollection('proyectos');
+if (soloDestacados) proyectos = proyectos.filter((p) => p.data.destacado);
+proyectos.sort((a, b) => Number(b.data.tipo === 'instalado') - Number(a.data.tipo === 'instalado'));
+const lista = await Promise.all(proyectos.map(async (p) => ({ ...p, Content: (await render(p)).Content })));
+---
+<div class="galeria">
+  {lista.map((p) => (
+    <article class="proyecto revelar">
+      <div class="foto">
+        <img src={p.data.imagen} alt={`${p.data.titulo} (${ETIQUETA[p.data.tipo].toLowerCase()})`} width="1200" height="800" loading="lazy" decoding="async" />
+        <span class:list={['etiqueta', { 'etiqueta--instalado': p.data.tipo === 'instalado' }]}>{ETIQUETA[p.data.tipo]}</span>
+      </div>
+      <h3>{p.data.titulo}</h3>
+      <p class="necesidad"><strong>Necesidad:</strong> {p.data.necesidad}</p>
+      <div class="solucion"><p.Content /></div>
+    </article>
+  ))}
+</div>
+<style>
+  .galeria { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  @media (max-width: 980px) { .galeria { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .galeria { grid-template-columns: 1fr; } }
+  .foto { position: relative; border-radius: var(--radio); overflow: hidden; aspect-ratio: 3 / 2; background: #EFE8DC; margin-bottom: 18px; }
+  .foto img { width: 100%; height: 100%; object-fit: cover; }
+  .foto .etiqueta { position: absolute; left: 12px; top: 12px; }
+  .necesidad, .solucion :global(p) { font-size: .94rem; color: var(--grafito-suave); margin-bottom: .5em; }
+  .necesidad strong { font-weight: 500; color: var(--grafito); }
+</style>

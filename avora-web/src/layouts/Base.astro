@@ -1,0 +1,152 @@
+---
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+import Icono from '../components/Icono.astro';
+import { SITIO, NAV } from '../data/sitio.js';
+import { SERVICIOS } from '../data/servicios.js';
+import { enlaceWhatsapp } from '../lib/whatsapp.js';
+
+const { titulo, descripcion, imagen = '/img/cocina.svg', jsonld } = Astro.props;
+const canonica = new URL(Astro.url.pathname, SITIO.url).href;
+const negocio = {
+  '@context': 'https://schema.org',
+  '@type': 'HomeAndConstructionBusiness',
+  name: SITIO.nombre,
+  slogan: SITIO.eslogan,
+  url: SITIO.url,
+  email: SITIO.correo,
+  description: 'Estudio de diseño de mobiliario a medida: cocinas integrales, clósets, centros de entretenimiento y escritorios en melamina RH.',
+  areaServed: SITIO.zonas.map((z) => ({ '@type': 'Place', name: `${z}, Antioquia, Colombia` })),
+  sameAs: [SITIO.instagram.url],
+  ...(SITIO.whatsapp ? { telephone: `+${SITIO.whatsapp}` } : {}),
+};
+const actual = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="es-CO" class="no-js">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{titulo}</title>
+  <meta name="description" content={descripcion} />
+  <link rel="canonical" href={canonica} />
+  <meta name="theme-color" content="#FAF7F2" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="sitemap" href="/sitemap-index.xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_CO" />
+  <meta property="og:site_name" content="AVORA" />
+  <meta property="og:title" content={titulo} />
+  <meta property="og:description" content={descripcion} />
+  <meta property="og:url" content={canonica} />
+  <meta property="og:image" content={new URL(imagen, SITIO.url).href} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json" set:html={JSON.stringify(negocio)} />
+  {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera" data-cabecera>
+    <div class="contenedor fila">
+      <a href="/" class="inicio" aria-label="AVORA, inicio"><Logo /></a>
+      <nav aria-label="Principal">
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn>
+          <span class="sr-only">Abrir menú</span><Icono nombre="menu" tam={26} />
+        </button>
+        <ul id="menu" class="menu" data-menu>
+          {NAV.map((n) => <li><a href={n.href} aria-current={actual.startsWith(n.href) ? 'page' : undefined}>{n.texto}</a></li>)}
+          <li class="menu-cta"><a class="boton boton--primario" href={enlaceWhatsapp()} data-wa="menu" rel="noopener" target={SITIO.whatsapp ? '_blank' : undefined}>Diseña tu espacio</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido"><slot /></main>
+
+  <footer class="pie">
+    <div class="contenedor pie-grid">
+      <div>
+        <Logo claro />
+        <p class="eslogan">{SITIO.eslogan}.</p>
+        <p class="peq">Mobiliario a medida para {SITIO.cobertura}.</p>
+      </div>
+      <div>
+        <h2 class="pie-t">Servicios</h2>
+        <ul>{SERVICIOS.map((s) => <li><a href={`/servicios/${s.slug}/`}>{s.nombre}</a></li>)}</ul>
+      </div>
+      <div>
+        <h2 class="pie-t">AVORA</h2>
+        <ul>{NAV.filter((n) => n.href !== '/servicios/').map((n) => <li><a href={n.href}>{n.texto}</a></li>)}<li><a href="/privacidad/">Tratamiento de datos</a></li></ul>
+      </div>
+      <div>
+        <h2 class="pie-t">Contacto</h2>
+        <ul class="contacto">
+          <li><Icono nombre="whatsapp" tam={18} /><a href={enlaceWhatsapp()} data-wa="pie" rel="noopener" target={SITIO.whatsapp ? '_blank' : undefined}>WhatsApp</a></li>
+          <li><Icono nombre="correo" tam={18} /><a href={`mailto:${SITIO.correo}`}>{SITIO.correo}</a></li>
+          <li><Icono nombre="instagram" tam={18} /><a href={SITIO.instagram.url} rel="noopener" target="_blank">{SITIO.instagram.usuario}</a></li>
+          <li><Icono nombre="ubicacion" tam={18} /><span>{SITIO.cobertura}</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="contenedor legal"><span>© {new Date().getFullYear()} AVORA · somosavora.com</span><span>Las imágenes marcadas como ilustración o render son conceptuales.</span></div>
+  </footer>
+
+  <a class="wa-flotante" href={enlaceWhatsapp()} data-wa="flotante" rel="noopener" target={SITIO.whatsapp ? '_blank' : undefined} aria-label="Escríbenos por WhatsApp">
+    <Icono nombre="whatsapp" tam={28} />
+  </a>
+
+  <script>
+    import { escucharWhatsapp } from '../lib/analytics.js';
+    document.documentElement.classList.remove('no-js');
+    escucharWhatsapp();
+    const btn = document.querySelector('[data-menu-btn]');
+    const menu = document.querySelector('[data-menu]');
+    btn?.addEventListener('click', () => {
+      const abierto = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!abierto));
+      menu?.classList.toggle('abierto', !abierto);
+      document.body.style.overflow = abierto ? '' : 'hidden';
+    });
+    const cab = document.querySelector('[data-cabecera]');
+    const marcar = () => cab?.classList.toggle('con-fondo', window.scrollY > 10);
+    marcar(); window.addEventListener('scroll', marcar, { passive: true });
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.revelar').forEach((el) => io.observe(el));
+  </script>
+</body>
+</html>
+
+<style>
+  .cabecera { position: sticky; top: 0; z-index: 40; transition: background .3s ease, box-shadow .3s ease; background: rgba(250, 247, 242, .7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .cabecera.con-fondo { background: rgba(250, 247, 242, .94); box-shadow: 0 1px 0 var(--linea); }
+  .fila { display: flex; align-items: center; justify-content: space-between; min-height: 72px; }
+  .inicio { text-decoration: none; }
+  .menu { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 28px; }
+  .menu a:not(.boton) { text-decoration: none; font-size: .95rem; color: var(--grafito-suave); padding: 6px 0; border-bottom: 1px solid transparent; }
+  .menu a:not(.boton):hover, .menu a[aria-current='page'] { color: var(--grafito); border-color: var(--dorado-mate); }
+  .menu .boton { min-height: 44px; padding: 10px 20px; font-size: .9rem; }
+  .menu-btn { display: none; background: none; border: 0; color: var(--grafito); padding: 8px; cursor: pointer; }
+  @media (max-width: 880px) {
+    .menu-btn { display: inline-flex; }
+    .menu { position: fixed; inset: 72px 0 0 0; flex-direction: column; align-items: flex-start; gap: 6px; padding: 24px 16px; background: var(--blanco-calido); opacity: 0; transform: translateY(-8px); transition: opacity .25s ease, transform .25s ease, visibility .25s; visibility: hidden; }
+    .menu.abierto { transform: none; visibility: visible; }
+    .menu a:not(.boton) { font-size: 1.5rem; font-weight: 300; padding: 10px 0; display: block; }
+    .menu-cta { margin-top: 16px; }
+  }
+  .pie { background: var(--grafito); color: #D8D1C6; padding: 72px 0 28px; margin-top: 0; }
+  .pie-grid { display: grid; gap: 40px; grid-template-columns: 1.4fr 1fr 1fr 1.3fr; }
+  @media (max-width: 880px) { .pie-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .pie-grid { grid-template-columns: 1fr; } }
+  .pie ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .pie a { text-decoration: none; color: #EDE7DD; }
+  .pie a:hover { color: var(--dorado-mate); }
+  .pie-t { font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; font-weight: 500; color: var(--dorado-mate); margin-bottom: 16px; }
+  .eslogan { margin-top: 18px; color: #fff; font-weight: 300; font-size: 1.1rem; }
+  .peq { font-size: .9rem; }
+  .contacto li { display: flex; gap: 10px; align-items: flex-start; font-size: .95rem; overflow-wrap: anywhere; }
+  .contacto :global(svg) { flex: none; margin-top: 4px; color: var(--dorado-mate); }
+  .legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 56px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .12); font-size: .82rem; color: #A9A196; }
+  .wa-flotante { position: fixed; right: 18px; bottom: 18px; z-index: 50; width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: var(--grafito); color: var(--blanco-calido); box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .5); transition: transform .2s ease; }
+  .wa-flotante:hover { transform: scale(1.06); }
+  .wa-flotante::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid var(--dorado-mate); opacity: .6; }
+</style>

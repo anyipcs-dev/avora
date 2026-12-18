@@ -1,0 +1,15 @@
+Para agregar un proyecto, crea un archivo .md con este encabezado (o usa la herramienta nuevo_proyecto del MCP avora-builder):
+
+---
+titulo: "Nombre del proyecto"
+servicio: cocinas | closets | entretenimiento | escritorios | personalizado
+tipo: instalado | render-conceptual | propuesta     <- "instalado" SOLO si existe y se entregó
+imagen: "/img/proyectos/mi-foto.webp"              <- pon la imagen en public/img/proyectos/
+imagenAntes: "/img/proyectos/antes.webp"           <- opcional
+necesidad: "Qué necesitaba el cliente"
+municipio: "Envigado"                               <- opcional
+destacado: true                                     <- aparece en la página de inicio
+---
+Descripción de la solución.
+
+Los ejemplos actuales son ilustraciones conceptuales: bórralos cuando haya proyectos reales.

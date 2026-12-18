@@ -1,0 +1,48 @@
+---
+import { SERVICIOS } from '../data/servicios.js';
+import Icono from './Icono.astro';
+const { titulo = true } = Astro.props;
+---
+<section class="seccion" id="servicios">
+  <div class="contenedor">
+    {titulo && <header class="cab revelar">
+      <p class="antetitulo">Nuestros servicios</p>
+      <h2>Soluciones a medida para cada espacio de tu hogar.</h2>
+    </header>}
+    <div class="rejilla">
+      {SERVICIOS.map((s) => (
+        <a href={`/servicios/${s.slug}/`} class:list={['tarjeta revelar', { destacada: s.destacado }]}>
+          <div class="foto"><img src={s.imagen} alt={`Ilustración conceptual: ${s.nombre.toLowerCase()}`} width="1200" height="800" loading="lazy" decoding="async" /><span class="etiqueta">Ilustración conceptual</span></div>
+          <div class="cuerpo">
+            {s.destacado && <p class="antetitulo">Servicio principal</p>}
+            <h3>{s.nombre}</h3>
+            <p>{s.corto}</p>
+            <span class="mas">Conocer más <Icono nombre="flecha" tam={18} /></span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  .cab { max-width: 720px; margin-bottom: 48px; }
+  .rejilla { display: grid; gap: 20px; grid-template-columns: repeat(6, 1fr); }
+  .tarjeta { grid-column: span 3; display: flex; flex-direction: column; background: var(--blanco); border-radius: var(--radio); overflow: hidden; text-decoration: none; border: 1px solid var(--linea); transition: transform .3s ease, box-shadow .3s ease; }
+  .tarjeta:hover { transform: translateY(-4px); box-shadow: var(--sombra); }
+  .destacada { grid-column: span 6 !important; display: grid; grid-template-columns: 1.3fr 1fr; }
+  .destacada .cuerpo { padding: clamp(24px, 4vw, 48px); align-self: center; }
+  .destacada h3 { font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 300; }
+  .foto { position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: #EFE8DC; }
+  .foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+  .tarjeta:hover .foto img { transform: scale(1.04); }
+  .foto .etiqueta { position: absolute; left: 12px; top: 12px; }
+  .cuerpo { padding: 22px 22px 26px; }
+  .cuerpo p { color: var(--grafito-suave); font-size: .96rem; }
+  .mas { display: inline-flex; gap: 8px; align-items: center; font-weight: 500; font-size: .92rem; border-bottom: 1px solid var(--dorado-mate); padding-bottom: 2px; }
+  @media (max-width: 880px) {
+    .rejilla { grid-template-columns: 1fr 1fr; }
+    .tarjeta, .tarjeta:nth-child(2), .tarjeta:nth-child(3) { grid-column: span 1; }
+    .destacada { grid-column: span 2 !important; grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) { .rejilla { grid-template-columns: 1fr; } .tarjeta, .tarjeta:nth-child(2), .tarjeta:nth-child(3), .destacada { grid-column: span 1 !important; } }
+</style>
