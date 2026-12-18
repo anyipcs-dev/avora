@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://somosavora.com/contratos/servicio.schema.json",
+  "title": "Servicio",
+  "version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["slug", "clave", "nombre", "corto", "seoTitulo", "seoDescripcion", "problemas", "beneficios", "soluciones", "imagen"],
+  "properties": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "clave": { "enum": ["cocinas", "closets", "entretenimiento", "escritorios", "personalizado"] },
+    "nombre": { "type": "string" },
+    "corto": { "type": "string", "maxLength": 160 },
+    "intro": { "type": "string" },
+    "seoTitulo": { "type": "string", "maxLength": 65 },
+    "seoDescripcion": { "type": "string", "maxLength": 160 },
+    "problemas": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "beneficios": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "soluciones": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "imagen": { "type": "string" },
+    "cta": { "type": "string" },
+    "destacado": { "type": "boolean" }
+  }
+}

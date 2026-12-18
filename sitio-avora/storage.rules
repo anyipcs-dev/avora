@@ -1,0 +1,9 @@
+rules_version = '2';
+// Fotos de leads: solo el servidor (Admin SDK). Sin acceso público.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
