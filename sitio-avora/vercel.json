@@ -47,13 +47,43 @@
   ],
   "redirects": [
     {
-      "source": "/muebles/",
-      "destination": "/ambientes/",
+      "source": "/servicios/:ruta*",
+      "destination": "/#servicios",
       "permanent": true
     },
     {
-      "source": "/muebles",
-      "destination": "/ambientes/",
+      "source": "/ambientes/",
+      "destination": "/#ambientes",
+      "permanent": true
+    },
+    {
+      "source": "/muebles/",
+      "destination": "/#ambientes",
+      "permanent": true
+    },
+    {
+      "source": "/proyectos/",
+      "destination": "/#ambientes",
+      "permanent": true
+    },
+    {
+      "source": "/proceso/",
+      "destination": "/#proceso",
+      "permanent": true
+    },
+    {
+      "source": "/nosotros/",
+      "destination": "/#nosotros",
+      "permanent": true
+    },
+    {
+      "source": "/contacto/",
+      "destination": "/#contacto",
+      "permanent": true
+    },
+    {
+      "source": "/privacidad/",
+      "destination": "/#privacidad",
       "permanent": true
     }
   ],

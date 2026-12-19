@@ -3,7 +3,7 @@ var raiz = document.querySelector("[data-carrusel]");
 if (raiz) {
 	const diapos = [...raiz.querySelectorAll("[data-diapo]")];
 	const barras = [...raiz.querySelectorAll("[data-ir]")];
-	const lugar = raiz.querySelector("[data-lugar]");
+	const lugar = raiz.querySelector("[data-lugar-texto]");
 	const num = raiz.querySelector("[data-num]");
 	const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 	const ESPERA = 6500;
