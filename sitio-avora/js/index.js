@@ -9,7 +9,7 @@ var io = new IntersectionObserver((es) => es.forEach((e) => {
 	"inicio",
 	"nosotros",
 	"servicios",
-	"muebles",
+	"ambientes",
 	"proceso",
 	"contacto"
 ].forEach((id) => {

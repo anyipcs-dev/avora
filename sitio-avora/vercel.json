@@ -45,5 +45,17 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/muebles/",
+      "destination": "/ambientes/",
+      "permanent": true
+    },
+    {
+      "source": "/muebles",
+      "destination": "/ambientes/",
+      "permanent": true
+    }
+  ],
   "cleanUrls": false
 }

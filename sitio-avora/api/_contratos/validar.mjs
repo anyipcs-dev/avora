@@ -4,7 +4,6 @@ import addFormats from 'ajv-formats';
 import lead from './lead.schema.json' with { type: 'json' };
 import proyecto from './proyecto.schema.json' with { type: 'json' };
 import servicio from './servicio.schema.json' with { type: 'json' };
-import mueble from './mueble.schema.json' with { type: 'json' };
 
 const ajv = new Ajv2020({ allErrors: true, strict: true });
 ajv.addKeyword('version');
@@ -18,4 +17,3 @@ const crear = (schema) => {
 export const validarLead = crear(lead);
 export const validarProyecto = crear(proyecto);
 export const validarServicio = crear(servicio);
-export const validarMueble = crear(mueble);
