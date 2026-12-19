@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { procesarLead, reiniciarLimite } from '../api/_lib/procesar.js';
 import { armarCorreo, avisarLead } from '../api/_lib/correo.js';
 
-const valido = { nombre: 'Persona de prueba', whatsapp: '+57 300 000 0000', correo: 'persona@ejemplo.com', municipio: 'Envigado', tipoProyecto: 'cocina', descripcion: 'Cocina pequeña, quiero más almacenamiento.', aceptaDatos: true };
+const valido = { nombre: 'Persona de prueba', whatsapp: '3000000000', correo: 'persona@ejemplo.com', municipio: 'Envigado', tipoProyecto: 'cocina', descripcion: 'Cocina pequeña, quiero más almacenamiento.', aceptaDatos: true };
 const guardados = [];
 const guardar = async (lead, fotos) => { guardados.push({ lead, fotos }); return 'id-' + guardados.length; };
 const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]).toString('base64');
@@ -14,7 +14,7 @@ beforeEach(() => { reiniciarLimite(); guardados.length = 0; });
 test('lead válido → 201 y se guarda', async () => {
   const r = await procesarLead(valido, { ip: '1', guardar });
   assert.equal(r.status, 201); assert.equal(guardados.length, 1);
-  assert.equal(guardados[0].lead.whatsapp, '+573000000000');
+  assert.equal(guardados[0].lead.whatsapp, '3000000000');
 });
 test('lead inválido → 400 con errores', async () => {
   const r = await procesarLead({ ...valido, whatsapp: 'abc', tipoProyecto: 'piscina' }, { ip: '1', guardar });
@@ -66,7 +66,7 @@ test('después de guardar se envía el aviso; si el correo falla, igual responde
 });
 
 test('el correo de aviso trae los datos de la persona y escapa HTML', () => {
-  const c = armarCorreo({ ...valido, nombre: 'Ana <b>', whatsapp: '+573001112233', creado: '2026-12-18T00:00:00Z' }, 'abc');
+  const c = armarCorreo({ ...valido, nombre: 'Ana <b>', whatsapp: '3001112233', creado: '2026-12-18T00:00:00Z' }, 'abc');
   assert.match(c.asunto, /Ana <b>/);
   assert.match(c.texto, /persona@ejemplo\.com/);
   assert.match(c.texto, /wa\.me\/573001112233/);
@@ -75,4 +75,21 @@ test('el correo de aviso trae los datos de la persona y escapa HTML', () => {
 
 test('sin SMTP configurado el aviso se omite sin error', async () => {
   assert.equal(await avisarLead({ ...valido, creado: 'x' }, 'id', {}), false);
+});
+
+test('WhatsApp: exactamente 10 números sin indicativo', async () => {
+  for (const w of ['+57 300 000 0000', '300000000', '30000000001', '300 000 0000', '573000000000']) assert.equal((await procesarLead({ ...valido, whatsapp: w }, { ip: 'w' + w, guardar })).status, 400, w);
+  assert.equal((await procesarLead({ ...valido, whatsapp: '3104567890' }, { ip: 'w-ok', guardar })).status, 201);
+});
+
+test('la descripción es opcional', async () => {
+  const { descripcion, ...sin } = valido;
+  assert.equal((await procesarLead(sin, { ip: 'd1', guardar })).status, 201);
+  assert.equal(guardados.at(-1).lead.descripcion, '');
+  assert.equal((await procesarLead({ ...valido, descripcion: '' }, { ip: 'd2', guardar })).status, 201);
+});
+
+test('el enlace de WhatsApp del aviso agrega el 57', () => {
+  const c = armarCorreo({ ...valido, whatsapp: '3001112233', creado: 'x' }, 'id');
+  assert.match(c.texto, /wa\.me\/573001112233/);
 });

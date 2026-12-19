@@ -1,5 +1,5 @@
 ---
-// Formulario corto de solicitud de asesoría. Envía a /api/leads según el contrato lead 1.1.0.
+// Formulario corto de solicitud de asesoría. Envía a /api/leads según el contrato lead 1.2.0.
 import { MUNICIPIOS, OTRO } from '../data/municipios.js';
 const TIPOS = [
   ['cocina', 'Cocina integral'], ['closet', 'Clóset o vestidor'], ['entretenimiento', 'Centro de entretenimiento'],
@@ -10,12 +10,22 @@ const { tipo = '' } = Astro.props;
 <form class="formulario" data-form novalidate>
   <div class="campos">
     <label>Nombre<input name="nombre" autocomplete="name" required minlength="2" maxlength="80" /></label>
-    <label>WhatsApp<input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+57 300 000 0000" pattern="[+]?[0-9 ]{10,16}" /></label>
+    <label>WhatsApp<input name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" required minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="3001234567" aria-describedby="f-wa-ayuda" data-wa-input /><small class="ayuda" id="f-wa-ayuda">10 números, sin +57</small></label>
     <label>Correo electrónico<input name="correo" type="email" inputmode="email" autocomplete="email" required maxlength="120" placeholder="tucorreo@ejemplo.com" /></label>
-    <div class="campo"><label for="f-municipio">Municipio o ciudad</label>
-      <select id="f-municipio" name="municipio" required data-municipio>
+    <div class="campo" data-buscador>
+      <label for="f-municipio-buscar">Municipio o ciudad</label>
+      <div class="combo">
+        <input id="f-municipio-buscar" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="f-municipio-lista" autocomplete="off" placeholder="Escribe para buscar…" data-buscar />
+        <ul id="f-municipio-lista" class="opciones" role="listbox" aria-label="Municipios" hidden data-lista>
+          {MUNICIPIOS.map((m) => <li role="option" id={`f-mun-${m}`} data-valor={m}>{m}</li>)}
+          <li role="option" id="f-mun-otro" class="op-otro" data-valor={OTRO}>Otro (no está en la lista)</li>
+          <li class="sin" data-sin hidden>No lo encontramos. Elige «Otro».</li>
+        </ul>
+      </div>
+      <!-- Lista nativa: guarda el valor elegido y sirve sin JavaScript -->
+      <select name="municipio" required class="nativo" tabindex="-1" aria-hidden="true" aria-label="Lista de municipios" data-municipio>
         <option value="" disabled selected>Elige tu municipio</option>
-        {MUNICIPIOS.map((g) => <optgroup label={g.grupo}>{g.opciones.map((m) => <option value={m}>{m}</option>)}</optgroup>)}
+        {MUNICIPIOS.map((m) => <option value={m}>{m}</option>)}
         <option value={OTRO}>Otro (no está en la lista)</option>
       </select>
     </div>
@@ -26,7 +36,7 @@ const { tipo = '' } = Astro.props;
         {TIPOS.map(([v, t]) => <option value={v} selected={v === tipo}>{t}</option>)}
       </select>
     </label>
-    <label class="ancho">Cuéntanos brevemente tu proyecto<textarea name="descripcion" rows="4" required minlength="10" maxlength="1200" placeholder="¿Qué espacio quieres transformar? Medidas aproximadas, estilo que te gusta, lo que necesitas guardar…"></textarea></label>
+    <label class="ancho">Cuéntanos brevemente tu proyecto <span class="opcional">(opcional)</span><textarea name="descripcion" rows="4" maxlength="1200" placeholder="¿Qué espacio quieres transformar? Medidas aproximadas, estilo que te gusta, lo que necesitas guardar…"></textarea></label>
     <p class="nota ancho">¿Tienes fotos de tu espacio? Después de enviar, compártelas por WhatsApp y las revisamos contigo.</p>
     <label class="trampa" aria-hidden="true">Empresa<input name="empresa" tabindex="-1" autocomplete="off" /></label>
     <label class="check ancho"><input type="checkbox" name="aceptaDatos" required /> <span>Autorizo a AVORA a usar mis datos para contactarme sobre mi proyecto, según la <a href="/#privacidad">política de tratamiento de datos</a>.</span></label>
@@ -52,8 +62,57 @@ const { tipo = '' } = Astro.props;
     const selMunicipio = form.querySelector('[data-municipio]');
     const cajaOtro = form.querySelector('[data-otro]');
     const inputOtro = cajaOtro.querySelector('input');
+    // WhatsApp: solo números, máximo 10
+    const wa = form.querySelector('[data-wa-input]');
+    wa.addEventListener('input', () => { const limpio = wa.value.replace(/\D/g, '').slice(0, 10); if (limpio !== wa.value) wa.value = limpio; });
+
+    // Buscador de municipios (combobox accesible sobre la lista nativa)
+    const buscar = form.querySelector('[data-buscar]');
+    const listaUI = form.querySelector('[data-lista]');
+    const ops = [...listaUI.querySelectorAll('[role=option]')];
+    const sinResultados = listaUI.querySelector('[data-sin]');
+    const normal = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    let marcada = -1;
+    const visibles = () => ops.filter((o) => !o.hidden);
+    const validar = () => buscar.setCustomValidity(selMunicipio.value ? '' : 'Elige un municipio de la lista.');
+    const marcar = (k) => {
+      const v = visibles(); ops.forEach((o) => o.removeAttribute('aria-selected'));
+      marcada = v.length ? (k + v.length) % v.length : -1;
+      if (marcada >= 0) { v[marcada].setAttribute('aria-selected', 'true'); buscar.setAttribute('aria-activedescendant', v[marcada].id); v[marcada].scrollIntoView({ block: 'nearest' }); }
+      else buscar.removeAttribute('aria-activedescendant');
+    };
+    const abrirLista = (abrir) => { listaUI.hidden = !abrir; buscar.setAttribute('aria-expanded', String(abrir)); };
+    const filtrar = () => {
+      const q = normal(buscar.value);
+      let n = 0;
+      for (const o of ops) { const ver = o.dataset.valor === 'Otro' || !q || normal(o.textContent).includes(q); o.hidden = !ver; if (ver && o.dataset.valor !== 'Otro') n++; }
+      sinResultados.hidden = n > 0;
+      marcar(0);
+    };
+    const elegir = (o) => {
+      selMunicipio.value = o.dataset.valor;
+      buscar.value = o.textContent;
+      abrirLista(false); validar();
+      selMunicipio.dispatchEvent(new Event('change'));
+    };
+    buscar.addEventListener('focus', () => { filtrar(); abrirLista(true); });
+    buscar.addEventListener('input', () => { selMunicipio.value = ''; validar(); filtrar(); abrirLista(true); verOtro(); });
+    buscar.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); abrirLista(true); marcar(marcada + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); marcar(marcada - 1); }
+      else if (e.key === 'Enter' && !listaUI.hidden && marcada >= 0) { e.preventDefault(); elegir(visibles()[marcada]); }
+      else if (e.key === 'Escape') abrirLista(false);
+    });
+    listaUI.addEventListener('mousedown', (e) => { const o = e.target.closest('[role=option]'); if (o) { e.preventDefault(); elegir(o); } });
+    buscar.addEventListener('blur', () => {
+      abrirLista(false);
+      if (!selMunicipio.value) { const exacto = ops.find((o) => normal(o.textContent) === normal(buscar.value) || normal(o.dataset.valor) === normal(buscar.value)); if (exacto) elegir(exacto); }
+    });
+    validar();
+    form.addEventListener('reset', () => setTimeout(() => { buscar.value = ''; validar(); }));
+
     const verOtro = () => { const si = selMunicipio.value === 'Otro'; cajaOtro.hidden = !si; inputOtro.required = si; if (!si) inputOtro.value = ''; };
-    selMunicipio.addEventListener('change', () => { verOtro(); if (!cajaOtro.hidden) inputOtro.focus(); });
+    selMunicipio.addEventListener('change', () => { verOtro(); if (!cajaOtro.hidden) setTimeout(() => inputOtro.focus()); });
     form.addEventListener('reset', () => setTimeout(verOtro));
     form.querySelector('[data-otra]').addEventListener('click', () => {
       gracias.hidden = true;
@@ -74,9 +133,9 @@ const { tipo = '' } = Astro.props;
       boton.disabled = true; estado.textContent = 'Enviando…';
       try {
         const lead = {
-          nombre: fd.get('nombre').trim(), whatsapp: fd.get('whatsapp').trim(), correo: fd.get('correo').trim(), municipio: fd.get('municipio'),
+          nombre: fd.get('nombre').trim(), whatsapp: fd.get('whatsapp').replace(/\D/g, ''), correo: fd.get('correo').trim(), municipio: fd.get('municipio'),
           ...(fd.get('municipio') === 'Otro' ? { municipioOtro: fd.get('municipioOtro').trim() } : {}),
-          tipoProyecto: fd.get('tipoProyecto'), descripcion: fd.get('descripcion').trim(), aceptaDatos: true,
+          tipoProyecto: fd.get('tipoProyecto'), descripcion: (fd.get('descripcion') || '').trim(), aceptaDatos: true,
           origen: location.pathname, ...(fd.get('empresa') ? { empresa: fd.get('empresa') } : {}),
         };
         const r = await fetch('/api/leads', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(lead) });
@@ -110,6 +169,18 @@ const { tipo = '' } = Astro.props;
   .campo { display: grid; gap: 8px; }
   .campo > label { font-size: .88rem; font-weight: 500; color: var(--grafito); }
   .otro { grid-column: 1 / -1; }
+  .ayuda { font-size: .78rem; font-weight: 400; color: var(--grafito-suave); }
+  .opcional { font-weight: 400; color: var(--grafito-suave); }
+  .combo { position: relative; }
+  .opciones { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); max-height: 260px; overflow-y: auto; margin: 0; padding: 6px 0; list-style: none; background: var(--blanco); border: 1px solid var(--linea); box-shadow: 0 18px 40px -20px rgba(29, 23, 20, .45); }
+  .opciones[hidden] { display: none; }
+  .opciones [role=option] { padding: 10px 14px; cursor: pointer; font-size: .98rem; }
+  .opciones [role=option][hidden], .opciones .sin[hidden] { display: none; }
+  .opciones [role=option]:hover, .opciones [role=option][aria-selected=true] { background: var(--hueso); }
+  .opciones .op-otro { border-top: 1px solid var(--linea); color: var(--grafito-suave); }
+  .opciones .sin { padding: 8px 14px; font-size: .85rem; color: var(--grafito-suave); }
+  :global(html:not(.no-js)) .nativo { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
+  :global(.no-js) .combo { display: none; }
   .otro[hidden] { display: none; }
   @media (max-width: 640px) { .campos { grid-template-columns: 1fr; } }
   label { display: grid; gap: 8px; font-size: .88rem; font-weight: 500; color: var(--grafito); }

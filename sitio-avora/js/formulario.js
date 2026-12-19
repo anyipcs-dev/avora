@@ -7,6 +7,94 @@ document.querySelectorAll("[data-form]").forEach((form) => {
 	const selMunicipio = form.querySelector("[data-municipio]");
 	const cajaOtro = form.querySelector("[data-otro]");
 	const inputOtro = cajaOtro.querySelector("input");
+	const wa = form.querySelector("[data-wa-input]");
+	wa.addEventListener("input", () => {
+		const limpio = wa.value.replace(/\D/g, "").slice(0, 10);
+		if (limpio !== wa.value) wa.value = limpio;
+	});
+	const buscar = form.querySelector("[data-buscar]");
+	const listaUI = form.querySelector("[data-lista]");
+	const ops = [...listaUI.querySelectorAll("[role=option]")];
+	const sinResultados = listaUI.querySelector("[data-sin]");
+	const normal = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+	let marcada = -1;
+	const visibles = () => ops.filter((o) => !o.hidden);
+	const validar = () => buscar.setCustomValidity(selMunicipio.value ? "" : "Elige un municipio de la lista.");
+	const marcar = (k) => {
+		const v = visibles();
+		ops.forEach((o) => o.removeAttribute("aria-selected"));
+		marcada = v.length ? (k + v.length) % v.length : -1;
+		if (marcada >= 0) {
+			v[marcada].setAttribute("aria-selected", "true");
+			buscar.setAttribute("aria-activedescendant", v[marcada].id);
+			v[marcada].scrollIntoView({ block: "nearest" });
+		} else buscar.removeAttribute("aria-activedescendant");
+	};
+	const abrirLista = (abrir) => {
+		listaUI.hidden = !abrir;
+		buscar.setAttribute("aria-expanded", String(abrir));
+	};
+	const filtrar = () => {
+		const q = normal(buscar.value);
+		let n = 0;
+		for (const o of ops) {
+			const ver = o.dataset.valor === "Otro" || !q || normal(o.textContent).includes(q);
+			o.hidden = !ver;
+			if (ver && o.dataset.valor !== "Otro") n++;
+		}
+		sinResultados.hidden = n > 0;
+		marcar(0);
+	};
+	const elegir = (o) => {
+		selMunicipio.value = o.dataset.valor;
+		buscar.value = o.textContent;
+		abrirLista(false);
+		validar();
+		selMunicipio.dispatchEvent(new Event("change"));
+	};
+	buscar.addEventListener("focus", () => {
+		filtrar();
+		abrirLista(true);
+	});
+	buscar.addEventListener("input", () => {
+		selMunicipio.value = "";
+		validar();
+		filtrar();
+		abrirLista(true);
+		verOtro();
+	});
+	buscar.addEventListener("keydown", (e) => {
+		if (e.key === "ArrowDown") {
+			e.preventDefault();
+			abrirLista(true);
+			marcar(marcada + 1);
+		} else if (e.key === "ArrowUp") {
+			e.preventDefault();
+			marcar(marcada - 1);
+		} else if (e.key === "Enter" && !listaUI.hidden && marcada >= 0) {
+			e.preventDefault();
+			elegir(visibles()[marcada]);
+		} else if (e.key === "Escape") abrirLista(false);
+	});
+	listaUI.addEventListener("mousedown", (e) => {
+		const o = e.target.closest("[role=option]");
+		if (o) {
+			e.preventDefault();
+			elegir(o);
+		}
+	});
+	buscar.addEventListener("blur", () => {
+		abrirLista(false);
+		if (!selMunicipio.value) {
+			const exacto = ops.find((o) => normal(o.textContent) === normal(buscar.value) || normal(o.dataset.valor) === normal(buscar.value));
+			if (exacto) elegir(exacto);
+		}
+	});
+	validar();
+	form.addEventListener("reset", () => setTimeout(() => {
+		buscar.value = "";
+		validar();
+	}));
 	const verOtro = () => {
 		const si = selMunicipio.value === "Otro";
 		cajaOtro.hidden = !si;
@@ -15,7 +103,7 @@ document.querySelectorAll("[data-form]").forEach((form) => {
 	};
 	selMunicipio.addEventListener("change", () => {
 		verOtro();
-		if (!cajaOtro.hidden) inputOtro.focus();
+		if (!cajaOtro.hidden) setTimeout(() => inputOtro.focus());
 	});
 	form.addEventListener("reset", () => setTimeout(verOtro));
 	form.querySelector("[data-otra]").addEventListener("click", () => {
@@ -39,12 +127,12 @@ document.querySelectorAll("[data-form]").forEach((form) => {
 		try {
 			const lead = {
 				nombre: fd.get("nombre").trim(),
-				whatsapp: fd.get("whatsapp").trim(),
+				whatsapp: fd.get("whatsapp").replace(/\D/g, ""),
 				correo: fd.get("correo").trim(),
 				municipio: fd.get("municipio"),
 				...fd.get("municipio") === "Otro" ? { municipioOtro: fd.get("municipioOtro").trim() } : {},
 				tipoProyecto: fd.get("tipoProyecto"),
-				descripcion: fd.get("descripcion").trim(),
+				descripcion: (fd.get("descripcion") || "").trim(),
 				aceptaDatos: true,
 				origen: location.pathname,
 				...fd.get("empresa") ? { empresa: fd.get("empresa") } : {}

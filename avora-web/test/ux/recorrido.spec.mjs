@@ -112,11 +112,18 @@ test('formulario: valida, se llena con teclado y se envía', async ({ page }) =>
   await expect(form.locator('[data-estado]')).toContainText('Revisa los campos');
   await form.getByLabel('Nombre').fill('Prueba UX Elizabeth');
   await page.keyboard.press('Tab');
-  await page.keyboard.type('+57 300 000 0000');
+  await page.keyboard.type('+57 300 000 00001');
+  await expect(form.getByLabel('WhatsApp')).toHaveValue('5730000000'); // solo números, máximo 10
+  await form.getByLabel('WhatsApp').fill('');
+  await page.keyboard.type('3001234567');
   await form.getByLabel('Correo electrónico').fill('prueba.ux@ejemplo.com');
-  await form.getByLabel('Municipio o ciudad', { exact: true }).selectOption('Sabaneta');
+  const buscar = form.getByRole('combobox', { name: 'Municipio o ciudad' });
+  await buscar.click();
+  await page.keyboard.type('sabane');
+  await page.keyboard.press('Enter');
+  await expect(buscar).toHaveValue('Sabaneta');
   await form.getByLabel('Tipo de proyecto').selectOption('cocina');
-  await form.getByLabel('Cuéntanos brevemente tu proyecto').fill('Cocina de 2,5 m en apartamento VIS, quiero más almacenamiento.');
+  // la descripción es opcional: se envía sin llenarla
   await form.getByRole('checkbox').check();
   await form.getByRole('button', { name: 'Solicitar asesoría' }).click();
   const gracias = form.locator('[data-gracias]');
@@ -141,20 +148,35 @@ test('las páginas viejas ya no existen (todo está en una sola página)', async
   }
 });
 
-test('formulario: municipio es una lista; "Otro" pide escribir cuál', async ({ page }) => {
+test('formulario: municipios en orden alfabético, con buscador y "Otro" al final', async ({ page }) => {
   await page.goto('/#contacto');
   const form = page.locator('[data-form]');
-  const sel = form.getByLabel('Municipio o ciudad', { exact: true });
-  const opciones = await sel.locator('option').allTextContents();
-  for (const m of ['Medellín', 'Bello', 'Envigado', 'Itagüí', 'Sabaneta', 'Rionegro', 'La Ceja', 'Guatapé', 'El Retiro']) expect(opciones).toContain(m);
-  expect(opciones.at(-1)).toContain('Otro');
-  await expect(sel.locator('optgroup')).toHaveCount(2);
+  const buscar = form.getByRole('combobox', { name: 'Municipio o ciudad' });
+  const lista = form.getByRole('listbox', { name: 'Municipios' });
+  await buscar.click();
+  await expect(lista).toBeVisible();
+  const nombres = (await lista.getByRole('option').allTextContents()).map((t) => t.trim());
+  expect(nombres.at(-1)).toContain('Otro');
+  const sinOtro = nombres.slice(0, -1);
+  expect(sinOtro).toEqual([...sinOtro].sort((a, b) => a.localeCompare(b, 'es')));
+  for (const m of ['Medellín', 'Bello', 'Envigado', 'Itagüí', 'Sabaneta', 'Rionegro', 'La Ceja', 'Guatapé', 'El Retiro']) expect(sinOtro).toContain(m);
+  // buscar sin tildes
+  await page.keyboard.type('itagui');
+  await expect(lista.getByRole('option', { name: 'Itagüí' })).toBeVisible();
+  await expect(lista.getByRole('option', { name: 'Medellín' })).toBeHidden();
+  await expect(lista.getByRole('option', { name: /Otro/ })).toBeVisible();
+  // sin resultados → sugiere "Otro"
+  await buscar.fill('Cali');
+  await expect(lista).toContainText('Elige «Otro»');
   const otro = form.getByLabel('¿Cuál municipio o ciudad?');
   await expect(otro).toBeHidden();
-  await sel.selectOption('Otro');
+  await lista.getByRole('option', { name: /Otro/ }).click();
   await expect(otro).toBeVisible();
   await expect(otro).toHaveAttribute('required', '');
-  await sel.selectOption('Medellín');
+  await buscar.fill('');
+  await buscar.click();
+  await lista.getByRole('option', { name: 'Medellín' }).click();
+  await expect(buscar).toHaveValue('Medellín');
   await expect(otro).toBeHidden();
   await expect(form.getByLabel('Correo electrónico')).toHaveAttribute('type', 'email');
 });

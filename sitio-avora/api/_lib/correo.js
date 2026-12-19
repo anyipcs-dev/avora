@@ -11,10 +11,11 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 export function armarCorreo(lead, id) {
   const lugar = lead.municipio === 'Otro' ? `${lead.municipioOtro} (otro)` : lead.municipio;
-  const wa = `https://wa.me/${lead.whatsapp.replace(/\D/g, '')}`;
+  const digitos = lead.whatsapp.replace(/\D/g, '');
+  const wa = `https://wa.me/${digitos.length === 10 ? '57' + digitos : digitos}`; // celular colombiano sin indicativo
   const filas = [
     ['Nombre', lead.nombre], ['WhatsApp', lead.whatsapp], ['Correo', lead.correo], ['Municipio', lugar],
-    ['Proyecto', TIPOS[lead.tipoProyecto] ?? lead.tipoProyecto], ['Descripción', lead.descripcion], ['Fecha', lead.creado], ['ID en Firestore', id],
+    ['Proyecto', TIPOS[lead.tipoProyecto] ?? lead.tipoProyecto], ['Descripción', lead.descripcion || '—'], ['Fecha', lead.creado], ['ID en Firestore', id],
   ];
   const texto = `Nueva solicitud de asesoría en somosavora.com\n\n${filas.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\nResponder por WhatsApp: ${wa}`;
   const html = `<div style="font-family:Arial,sans-serif;color:#26201C;max-width:560px">

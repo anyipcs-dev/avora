@@ -3,7 +3,7 @@
   "$id": "https://somosavora.com/contratos/lead.schema.json",
   "title": "Lead — solicitud de asesoría",
   "description": "Contrato entre el formulario (frontend), /api/leads (backend) y la colección leads (Firestore).",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -12,7 +12,6 @@
     "correo",
     "municipio",
     "tipoProyecto",
-    "descripcion",
     "aceptaDatos"
   ],
   "properties": {
@@ -23,8 +22,8 @@
     },
     "whatsapp": {
       "type": "string",
-      "pattern": "^[+]?[0-9 ]{10,16}$",
-      "description": "Celular con o sin indicativo (+57)."
+      "pattern": "^[0-9]{10}$",
+      "description": "Celular colombiano de 10 números, sin indicativo (+57)."
     },
     "correo": {
       "type": "string",
@@ -34,33 +33,33 @@
     },
     "municipio": {
       "enum": [
-        "Medellín",
-        "Barbosa",
-        "Bello",
-        "Caldas",
-        "Copacabana",
-        "Envigado",
-        "Girardota",
-        "Itagüí",
-        "La Estrella",
-        "Sabaneta",
         "Abejorral",
         "Alejandría",
         "Argelia",
+        "Barbosa",
+        "Bello",
+        "Caldas",
         "Cocorná",
         "Concepción",
+        "Copacabana",
         "El Carmen de Viboral",
         "El Peñol",
         "El Retiro",
         "El Santuario",
+        "Envigado",
+        "Girardota",
         "Granada",
         "Guarne",
         "Guatapé",
+        "Itagüí",
         "La Ceja",
+        "La Estrella",
         "La Unión",
         "Marinilla",
+        "Medellín",
         "Nariño",
         "Rionegro",
+        "Sabaneta",
         "San Carlos",
         "San Francisco",
         "San Luis",
@@ -89,8 +88,8 @@
     },
     "descripcion": {
       "type": "string",
-      "minLength": 10,
-      "maxLength": 1200
+      "maxLength": 1200,
+      "description": "Opcional."
     },
     "fotos": {
       "type": "array",

@@ -45,8 +45,8 @@ export async function procesarLead(cuerpo, { ip = 'desconocida', guardar, notifi
   const registro = {
     nombre: limpiar(lead.nombre), whatsapp: lead.whatsapp.replace(/\s/g, ''), correo: limpiar(lead.correo).toLowerCase(), municipio: lead.municipio,
     ...(lead.municipio === 'Otro' ? { municipioOtro: limpiar(lead.municipioOtro) } : {}),
-    tipoProyecto: lead.tipoProyecto, descripcion: limpiar(lead.descripcion), aceptaDatos: true,
-    origen: limpiar(lead.origen ?? ''), estado: 'nuevo', creado: new Date().toISOString(), version: '1.1.0',
+    tipoProyecto: lead.tipoProyecto, descripcion: limpiar(lead.descripcion ?? ''), aceptaDatos: true,
+    origen: limpiar(lead.origen ?? ''), estado: 'nuevo', creado: new Date().toISOString(), version: '1.2.0',
   };
   try {
     const id = await guardar(registro, fotos);
