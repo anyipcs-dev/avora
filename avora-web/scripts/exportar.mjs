@@ -31,12 +31,12 @@ const reemplazarNombres = (texto) => {
 for (const [viejo, nuevo] of renombres) {
   fs.writeFileSync(path.join(DESTINO, 'js', nuevo), reemplazarNombres(fs.readFileSync(path.join(dirAstro, viejo), 'utf8')));
 }
-// 3. Fuentes: _astro/manrope-latin-300-normal.HASH.woff2 → fuentes/manrope-latin-300-normal.woff2 (solo latinas, para español).
+// 3. Fuentes: _astro/manrope-latin-300-normal.HASH.woff2 → fuentes/manrope-latin-300-normal.woff2 (Manrope y Cormorant, solo latinas).
 fs.mkdirSync(path.join(DESTINO, 'fuentes'), { recursive: true });
 const fuentes = new Map();
 for (const f of fs.readdirSync(dirAstro).filter((f) => /\.woff2?$/.test(f))) {
   const limpio = f.replace(/\.[^.]+(\.woff2?)$/, '$1');
-  if (/^manrope-latin-(ext-)?\d{3}-normal\.woff2?$/.test(limpio)) {
+  if (/^(manrope|cormorant-garamond)-latin-(ext-)?\d{3}-(normal|italic)\.woff2?$/.test(limpio)) {
     fs.copyFileSync(path.join(dirAstro, f), path.join(DESTINO, 'fuentes', limpio));
     fuentes.set(f, limpio);
   }
@@ -46,7 +46,7 @@ for (const f of fs.readdirSync(dirAstro).filter((f) => /\.woff2?$/.test(f))) {
 const hojas = fs.readdirSync(dirAstro).filter((f) => f.endsWith('.css')).sort((a, b) => (a.startsWith('Base.') ? -1 : b.startsWith('Base.') ? 1 : a.localeCompare(b)));
 let css = `/* AVORA — estilos del sitio. Generado por avora-web/scripts/exportar.mjs.\n   Para cambios permanentes edita avora-web/src y vuelve a exportar. */\n`;
 for (const h of hojas) css += `\n/* ===== ${h.split('.')[0]} ===== */\n` + fs.readFileSync(path.join(dirAstro, h), 'utf8');
-css = css.replace(/@font-face\s*\{[^}]*\}/g, (bloque) => (/manrope-latin-(ext-)?\d{3}-normal/.test(bloque) ? bloque : ''));
+css = css.replace(/@font-face\s*\{[^}]*\}/g, (bloque) => (/(manrope|cormorant-garamond)-latin-(ext-)?\d{3}-(normal|italic)/.test(bloque) ? bloque : ''));
 for (const [viejo, nuevo] of fuentes) css = css.replaceAll(`/_astro/${viejo}`, `/fuentes/${nuevo}`);
 fs.mkdirSync(path.join(DESTINO, 'css'), { recursive: true });
 fs.writeFileSync(path.join(DESTINO, 'css', 'estilos.css'), css.replace(/\n{3,}/g, '\n\n'));

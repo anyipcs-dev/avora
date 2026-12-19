@@ -12,4 +12,4 @@ destacado: true                                     <- aparece en la página de 
 ---
 Descripción de la solución.
 
-Los ejemplos actuales son ilustraciones conceptuales: bórralos cuando haya proyectos reales.
+Los ejemplos actuales son renders conceptuales: bórralos cuando haya proyectos reales.

@@ -10,7 +10,7 @@ export const SERVICIOS = [
     problemas: ['Cocinas pequeñas con poco almacenamiento.', 'Distribuciones que no facilitan cocinar.', 'Muebles estándar que no se ajustan a las medidas reales.', 'Dudas sobre cómo combinar colores, materiales y acabados.'],
     beneficios: ['Más espacio de almacenamiento aprovechando la altura y las esquinas.', 'Zonas de trabajo pensadas para tu rutina.', 'Electrodomésticos integrados con orden y estética.', 'Ves el diseño en 3D antes de fabricar.'],
     soluciones: ['Muebles inferiores y superiores', 'Distribución de cajones y compartimientos', 'Organización de utensilios', 'Integración de electrodomésticos', 'Diseño de cocinas para apartamentos pequeños', 'Selección de colores, materiales, texturas y acabados'],
-    imagen: '/img/cocina.svg', cta: 'Cotiza tu cocina',
+    imagen: '/img/renders/cocina-nogal.webp', cta: 'Cotiza tu cocina',
   },
   {
     slug: 'closets-a-medida-medellin', clave: 'closets',
@@ -22,7 +22,7 @@ export const SERVICIOS = [
     problemas: ['El clóset no alcanza para todo.', 'Espacios desaprovechados en alturas y rincones.', 'Distribuciones que no se ajustan a tu ropa y objetos.'],
     beneficios: ['Interior diseñado según lo que guardas.', 'Mejor orden y acceso diario.', 'Diseño acorde con el estilo de tu hogar.'],
     soluciones: ['Clósets empotrados', 'Clósets de pared a pared', 'Distribuciones interiores personalizadas', 'Cajones y entrepaños', 'Espacios para colgar ropa', 'Aprovechamiento de espacios reducidos'],
-    imagen: '/img/closet.svg', cta: 'Solicita asesoría',
+    imagen: '/img/renders/closet-nogal.webp', cta: 'Solicita asesoría',
   },
   {
     slug: 'centros-de-entretenimiento', clave: 'entretenimiento',
@@ -34,7 +34,7 @@ export const SERVICIOS = [
     problemas: ['Cables, equipos y objetos sin un lugar definido.', 'Muebles de TV que no encajan con el espacio.', 'Salas pequeñas que se sienten recargadas.'],
     beneficios: ['Integración estética con tu sala.', 'Almacenamiento funcional y ordenado.', 'Diseños minimalistas y contemporáneos.'],
     soluciones: ['Muebles para televisión', 'Centros de entretenimiento', 'Paneles decorativos', 'Muebles flotantes', 'Soluciones de almacenamiento'],
-    imagen: '/img/entretenimiento.svg', cta: 'Cuéntanos tu proyecto',
+    imagen: '/img/renders/entretenimiento.webp', cta: 'Cuéntanos tu proyecto',
   },
   {
     slug: 'escritorios-y-zonas-de-trabajo', clave: 'escritorios',
@@ -46,7 +46,7 @@ export const SERVICIOS = [
     problemas: ['No hay un lugar cómodo para trabajar o estudiar.', 'Escritorios estándar que ocupan demasiado.', 'Papeles y equipos sin orden.'],
     beneficios: ['Optimización del espacio disponible.', 'Almacenamiento integrado.', 'Funcionalidad y comodidad para tu día a día.'],
     soluciones: ['Escritorios a medida', 'Bibliotecas y estanterías', 'Muebles de almacenamiento', 'Estaciones de trabajo', 'Soluciones para espacios pequeños'],
-    imagen: '/img/escritorio.svg', cta: 'Hablemos de tu proyecto',
+    imagen: '/img/renders/escritorio.webp', cta: 'Hablemos de tu proyecto',
   },
   {
     slug: 'mobiliario-personalizado', clave: 'personalizado',
@@ -58,7 +58,7 @@ export const SERVICIOS = [
     problemas: ['Rincones que ningún mueble estándar resuelve.', 'Necesidades específicas de tu vivienda.'],
     beneficios: ['Soluciones diseñadas desde cero.', 'Coherencia con el resto de tu hogar.'],
     soluciones: ['Muebles de entrada y zapateros', 'Muebles para zonas de ropas', 'Repisas y almacenamiento especial', 'Otras ideas que quieras desarrollar'],
-    imagen: '/img/personalizado.svg', cta: 'Quiero transformar mi espacio',
+    imagen: '/img/renders/personalizado.webp', cta: 'Quiero transformar mi espacio',
   },
 ];
 export const servicioPorClave = (clave) => SERVICIOS.find((s) => s.clave === clave);

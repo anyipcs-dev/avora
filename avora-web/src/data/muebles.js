@@ -68,3 +68,13 @@ export const MUEBLES = [
 
 export const formatoPrecio = (n) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(n);
 export const textoMedidas = (m) => `${m.ancho} × ${m.alto} × ${m.fondo} cm`;
+
+// Color con el que se muestra cada mueble en su render 3D de referencia (debe estar en sus acabados).
+export const ACABADO_RENDER = {
+  'inferior-2-puertas': 'Grafito', 'inferior-lavaplatos': 'Madera clara', 'cajonero-3': 'Grafito',
+  'superior-2-puertas': 'Arena', 'superior-1-puerta': 'Arena', alacena: 'Madera clara',
+  'torre-microondas': 'Grafito', 'repisa-cocina': 'Madera clara',
+  'closet-2-puertas': 'Madera clara', 'closet-3-puertas': 'Arena', 'mesa-de-noche': 'Madera clara',
+  'mesa-de-noche-flotante': 'Blanco', 'comoda-4-cajones': 'Arena', 'escritorio-flotante': 'Madera clara',
+  biblioteca: 'Blanco', zapatero: 'Grafito',
+};

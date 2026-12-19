@@ -12,7 +12,7 @@ const { titulo = true } = Astro.props;
     <div class="rejilla">
       {SERVICIOS.map((s) => (
         <a href={`/servicios/${s.slug}/`} class:list={['tarjeta revelar', { destacada: s.destacado }]}>
-          <div class="foto"><img src={s.imagen} alt={`Ilustración conceptual: ${s.nombre.toLowerCase()}`} width="1200" height="800" loading="lazy" decoding="async" /><span class="etiqueta">Ilustración conceptual</span></div>
+          <div class="foto"><img src={s.imagen} alt={`Render conceptual: ${s.nombre.toLowerCase()}`} width="1200" height="800" loading="lazy" decoding="async" /><span class="etiqueta">Render conceptual</span></div>
           <div class="cuerpo">
             {s.destacado && <p class="antetitulo">Servicio principal</p>}
             <h3>{s.nombre}</h3>

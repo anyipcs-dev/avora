@@ -95,7 +95,7 @@ test('muebles: el buscador filtra, combina con categoría y ordena', async ({ pa
   await page.getByRole('group', { name: 'Categoría' }).getByRole('button', { name: 'Cocina' }).click();
   const cocina = await visibles.count();
   expect(cocina).toBeGreaterThan(0); expect(cocina).toBeLessThan(total);
-  for (const t of await visibles.all()) await expect(t.locator('.etiqueta')).toHaveText('Cocina');
+  for (const t of await visibles.all()) await expect(t.locator('.cat')).toHaveText('Cocina');
   await page.getByLabel('Ordenar').selectOption('asc');
   const precios = await visibles.evaluateAll((els) => els.map((e) => Number(e.dataset.precio)));
   expect(precios).toEqual([...precios].sort((a, b) => a - b));
@@ -115,4 +115,25 @@ test('formulario: no pide fotos (se envían por WhatsApp)', async ({ page }) => 
   await page.goto('/contacto/');
   await expect(page.locator('[data-form] input[type=file]')).toHaveCount(0);
   await expect(page.locator('[data-form]')).toContainText('compártelas por WhatsApp');
+});
+
+test('inicio: carrusel de renders recorre la casa y cada imagen dice que es render', async ({ page }) => {
+  await page.goto('/');
+  const carrusel = page.locator('[data-carrusel]');
+  await expect(carrusel.locator('canvas')).toHaveCount(0);
+  await expect(carrusel.locator('[data-diapo]')).toHaveCount(6);
+  await expect(carrusel.locator('.lugar .etiqueta')).toHaveText('Render conceptual');
+  await carrusel.getByRole('tab', { name: 'Ver Habitación' }).click();
+  await expect(carrusel.locator('[data-lugar]').first()).toHaveText('Habitación');
+  await expect(carrusel.locator('[data-num]')).toHaveText('02');
+  for (const img of await page.locator('main img').all()) expect(await img.getAttribute('src')).not.toMatch(/\.svg$/);
+});
+
+test('inicio: se recorre por pantallas completas', async ({ page }) => {
+  await page.goto('/');
+  const alto = page.viewportSize().height;
+  for (const id of ['nosotros', 'servicios', 'muebles', 'proceso', 'contacto']) {
+    const caja = await page.locator(`#${id}`).boundingBox();
+    expect(caja.height, id).toBeGreaterThanOrEqual(alto - 2);
+  }
 });

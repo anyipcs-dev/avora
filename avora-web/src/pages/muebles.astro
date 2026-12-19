@@ -1,8 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import CTA from '../components/CTA.astro';
-import DibujoMueble from '../components/DibujoMueble.astro';
-import { MUEBLES, CATEGORIAS, PRECIOS_PROVISIONALES, formatoPrecio, textoMedidas } from '../data/muebles.js';
+import { MUEBLES, ACABADO_RENDER, CATEGORIAS, PRECIOS_PROVISIONALES, formatoPrecio, textoMedidas } from '../data/muebles.js';
 import { enlaceWhatsapp } from '../lib/whatsapp.js';
 import { SITIO } from '../data/sitio.js';
 
@@ -49,8 +48,9 @@ const jsonld = {
         {MUEBLES.map((m, i) => (
           <li class="mueble" data-item data-cat={m.categoria} data-precio={m.precio} data-pos={i}
             data-texto={quitarTildes(`${m.nombre} ${m.descripcion} ${m.material} ${(m.acabados ?? []).join(' ')} ${nombreCat[m.categoria]} ${m.medidas.ancho} ${m.medidas.alto} ${m.medidas.fondo} ${m.cajones ? 'cajones cajon' : ''} ${m.puertas ? 'puertas puerta' : ''} ${m.pared ? 'flotante pared' : ''}`)}>
-            <div class="foto"><DibujoMueble m={m} /><span class="etiqueta">{nombreCat[m.categoria]}</span></div>
+            <figure class="foto"><img src={`/img/renders/muebles/${m.id}.webp`} alt={`Render 3D de referencia: ${m.nombre} en acabado ${ACABADO_RENDER[m.id]?.toLowerCase()}`} width="800" height="600" loading="lazy" decoding="async" /><figcaption class="etiqueta">Render 3D · {ACABADO_RENDER[m.id]}</figcaption></figure>
             <div class="cuerpo">
+              <p class="cat">{nombreCat[m.categoria]}</p>
               <h2>{m.nombre}</h2>
               <p class="desc">{m.descripcion}</p>
               <dl class="ficha">
@@ -147,7 +147,9 @@ const jsonld = {
   .rejilla { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 22px; }
   .mueble { display: flex; flex-direction: column; background: var(--blanco); border: 1px solid var(--linea); border-radius: var(--radio); overflow: hidden; }
   .mueble[hidden] { display: none; }
-  .foto { position: relative; border-bottom: 1px solid var(--linea); }
+  .foto { position: relative; margin: 0; aspect-ratio: 4 / 3; overflow: hidden; background: #E6DED2; border-bottom: 1px solid var(--linea); }
+  .foto img { width: 100%; height: 100%; object-fit: cover; }
+  .cat { margin: 0 0 4px; font-size: .64rem; letter-spacing: .24em; text-transform: uppercase; color: var(--champan); font-weight: 500; }
   .foto .etiqueta { position: absolute; left: 12px; top: 12px; }
   .cuerpo { padding: 20px; display: flex; flex-direction: column; flex: 1; }
   h2 { font-size: 1.15rem; font-weight: 500; margin-bottom: 6px; }
