@@ -635,13 +635,22 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 
 .lugar[data-astro-cid-ge2uvauf] {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  flex-direction: column;
+  gap: 2px;
   margin: 0;
   font-family: var(--serif);
   font-style: italic;
   font-size: 1.6rem;
+  line-height: 1.15;
+}
+
+.lugar[data-astro-cid-ge2uvauf] small[data-astro-cid-ge2uvauf] {
+  font-family: var(--fuente);
+  font-style: normal;
+  font-size: .66rem;
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: var(--champan-claro);
 }
 
 .barras[data-astro-cid-ge2uvauf] {
@@ -958,6 +967,25 @@ html.con-ventana {
 
 .ancho[data-astro-cid-wiwmmv4l] {
   grid-column: 1 / -1;
+}
+
+.campo[data-astro-cid-wiwmmv4l] {
+  display: grid;
+  gap: 8px;
+}
+
+.campo[data-astro-cid-wiwmmv4l] > label[data-astro-cid-wiwmmv4l] {
+  font-size: .88rem;
+  font-weight: 500;
+  color: var(--grafito);
+}
+
+.otro[data-astro-cid-wiwmmv4l] {
+  grid-column: 1 / -1;
+}
+
+.otro[data-astro-cid-wiwmmv4l][hidden] {
+  display: none;
 }
 
 @media (width <= 640px) {

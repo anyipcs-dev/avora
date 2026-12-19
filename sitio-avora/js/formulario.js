@@ -4,6 +4,20 @@ document.querySelectorAll("[data-form]").forEach((form) => {
 	const estado = form.querySelector("[data-estado]");
 	const boton = form.querySelector("button[type=submit]");
 	const gracias = form.querySelector("[data-gracias]");
+	const selMunicipio = form.querySelector("[data-municipio]");
+	const cajaOtro = form.querySelector("[data-otro]");
+	const inputOtro = cajaOtro.querySelector("input");
+	const verOtro = () => {
+		const si = selMunicipio.value === "Otro";
+		cajaOtro.hidden = !si;
+		inputOtro.required = si;
+		if (!si) inputOtro.value = "";
+	};
+	selMunicipio.addEventListener("change", () => {
+		verOtro();
+		if (!cajaOtro.hidden) inputOtro.focus();
+	});
+	form.addEventListener("reset", () => setTimeout(verOtro));
 	form.querySelector("[data-otra]").addEventListener("click", () => {
 		gracias.hidden = true;
 		form.classList.remove("enviado", "revisado");
@@ -26,7 +40,9 @@ document.querySelectorAll("[data-form]").forEach((form) => {
 			const lead = {
 				nombre: fd.get("nombre").trim(),
 				whatsapp: fd.get("whatsapp").trim(),
-				municipio: fd.get("municipio").trim(),
+				correo: fd.get("correo").trim(),
+				municipio: fd.get("municipio"),
+				...fd.get("municipio") === "Otro" ? { municipioOtro: fd.get("municipioOtro").trim() } : {},
 				tipoProyecto: fd.get("tipoProyecto"),
 				descripcion: fd.get("descripcion").trim(),
 				aceptaDatos: true,

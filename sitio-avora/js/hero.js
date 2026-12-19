@@ -4,6 +4,7 @@ if (raiz) {
 	const diapos = [...raiz.querySelectorAll("[data-diapo]")];
 	const barras = [...raiz.querySelectorAll("[data-ir]")];
 	const lugar = raiz.querySelector("[data-lugar-texto]");
+	const donde = raiz.querySelector("[data-lugar-donde]");
 	const num = raiz.querySelector("[data-num]");
 	const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 	const ESPERA = 6500;
@@ -18,7 +19,8 @@ if (raiz) {
 			b.classList.toggle("activa", k === actual);
 			b.setAttribute("aria-selected", String(k === actual));
 		});
-		lugar.textContent = diapos[actual].dataset.lugar;
+		lugar.textContent = diapos[actual].dataset.mueble;
+		donde.textContent = diapos[actual].dataset.detalle;
 		num.textContent = String(actual + 1).padStart(2, "0");
 		programar();
 	};
