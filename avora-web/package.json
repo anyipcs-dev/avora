@@ -10,8 +10,7 @@
     "contratos": "node scripts/contratos.mjs",
     "test:api": "node --test test/api.test.mjs",
     "test:ux": "playwright test",
-    "exportar": "node scripts/exportar.mjs",
-    "renders": "node scripts/renders.mjs"
+    "exportar": "node scripts/exportar.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
@@ -23,8 +22,7 @@
     "firebase-admin": "^14.5.1"
   },
   "devDependencies": {
-    "@playwright/test": "^1.56.1",
-    "three": "^0.170.0"
+    "@playwright/test": "^1.56.1"
   },
   "overrides": {
     "sharp": "0.35.5"
