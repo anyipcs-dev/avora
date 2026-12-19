@@ -106,8 +106,10 @@
       ],
       "titulo": "Deploy preview Vercel + guía DNS",
       "verificacion": "bash 07-Gertrudis-Nube/desplegar-vercel.sh",
-      "estado": "pendiente",
-      "requiereDueno": "vercel login"
+      "estado": "hecha",
+      "requiereDueno": "vercel login",
+      "terminada": "2026-12-19T00:18:16.486Z",
+      "resumen": "Publicado en Vercel (proyecto avora, raíz avora-web) con dominio www.somosavora.com; somosavora.com redirige a www. DNS en Squarespace; correo de Google intacto. Formulario pendiente de Firebase."
     },
     {
       "id": "T9",
