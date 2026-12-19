@@ -8,7 +8,7 @@ const total = String(CARRUSEL.length).padStart(2, '0');
 <section class="hero ventana" id="inicio" data-tono="imagen" aria-roledescription="carrusel" aria-label="Recorrido por la casa en renders" data-carrusel>
   <ul class="diapos">
     {CARRUSEL.map((r, i) => (
-      <li class:list={['diapo', { activa: i === 0 }]} aria-hidden={i === 0 ? undefined : 'true'} data-diapo data-lugar={r.lugar}>
+      <li class:list={['diapo', { activa: i === 0 }]} aria-hidden={i === 0 ? undefined : 'true'} data-diapo data-lugar={r.lugar} data-mueble={r.mueble} data-detalle={r.detalle}>
         <img src={r.src} alt={r.alt} width={r.ancho} height={r.alto} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />
       </li>
     ))}
@@ -27,10 +27,10 @@ const total = String(CARRUSEL.length).padStart(2, '0');
     </div>
 
     <div class="control">
-      <p class="lugar" aria-live="polite"><span data-lugar-texto>{CARRUSEL[0].lugar}</span></p>
+      <p class="lugar" aria-live="polite"><span data-lugar-texto>{CARRUSEL[0].mueble}</span><small data-lugar-donde>{CARRUSEL[0].detalle}</small></p>
       <div class="barras" role="tablist" aria-label="Elegir ambiente">
         {CARRUSEL.map((r, i) => (
-          <button type="button" role="tab" class:list={['barra', { activa: i === 0 }]} aria-selected={i === 0 ? 'true' : 'false'} aria-label={`Ver ${r.lugar}`} data-ir={i}><span></span></button>
+          <button type="button" role="tab" class:list={['barra', { activa: i === 0 }]} aria-selected={i === 0 ? 'true' : 'false'} aria-label={`Ver ${r.titulo.toLowerCase()}`} data-ir={i}><span></span></button>
         ))}
       </div>
       <p class="contador"><span data-num>01</span> / {total}</p>
@@ -45,6 +45,7 @@ const total = String(CARRUSEL.length).padStart(2, '0');
     const diapos = [...raiz.querySelectorAll('[data-diapo]')];
     const barras = [...raiz.querySelectorAll('[data-ir]')];
     const lugar = raiz.querySelector('[data-lugar-texto]');
+    const donde = raiz.querySelector('[data-lugar-donde]');
     const num = raiz.querySelector('[data-num]');
     const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const ESPERA = 6500;
@@ -53,7 +54,8 @@ const total = String(CARRUSEL.length).padStart(2, '0');
       actual = (i + diapos.length) % diapos.length;
       diapos.forEach((d, k) => { d.classList.toggle('activa', k === actual); d.toggleAttribute('aria-hidden', k !== actual); });
       barras.forEach((b, k) => { b.classList.toggle('activa', k === actual); b.setAttribute('aria-selected', String(k === actual)); });
-      lugar.textContent = diapos[actual].dataset.lugar;
+      lugar.textContent = diapos[actual].dataset.mueble;
+      donde.textContent = diapos[actual].dataset.detalle;
       num.textContent = String(actual + 1).padStart(2, '0');
       programar();
     };
@@ -91,7 +93,8 @@ const total = String(CARRUSEL.length).padStart(2, '0');
   .texto .lead { color: rgba(246, 241, 234, .82); margin-bottom: 34px; }
   .antetitulo { color: var(--champan-claro); }
   .control { display: grid; gap: 14px; min-width: 260px; }
-  .lugar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0; font-family: var(--serif); font-style: italic; font-size: 1.6rem; }
+  .lugar { display: flex; flex-direction: column; gap: 2px; margin: 0; font-family: var(--serif); font-style: italic; font-size: 1.6rem; line-height: 1.15; }
+  .lugar small { font-family: var(--fuente); font-style: normal; font-size: .66rem; letter-spacing: .26em; text-transform: uppercase; color: var(--champan-claro); }
   .barras { display: flex; gap: 8px; }
   .barra { flex: 1; height: 22px; padding: 0; background: none; border: 0; cursor: pointer; display: flex; align-items: center; }
   .barra span { display: block; width: 100%; height: 1px; background: rgba(246, 241, 234, .35); position: relative; overflow: hidden; }
