@@ -4,7 +4,7 @@ export const SITIO = {
   url: 'https://somosavora.com',
   eslogan: 'Diseño de soluciones inteligentes',
   correo: 'hola@somosavora.com',
-  instagram: { usuario: '@cocinasintegralesmed', url: 'https://www.instagram.com/cocinasintegralesmed/' },
+  instagram: { usuario: '@mueblesintegralesmed', url: 'https://www.instagram.com/mueblesintegralesmed/' },
   cobertura: 'Medellín, área metropolitana del Valle de Aburrá y Oriente Antioqueño',
   zonas: ['Medellín', 'Valle de Aburrá', 'Oriente Antioqueño'],
   // Número desde variable de entorno de build (PUBLIC_WHATSAPP_NUMBER). Si falta, los botones llevan a /#contacto.

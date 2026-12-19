@@ -1,6 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "astro",
   "trailingSlash": true,
   "headers": [
     {
@@ -92,5 +91,6 @@
       "destination": "/#privacidad",
       "permanent": true
     }
-  ]
+  ],
+  "cleanUrls": false
 }
