@@ -664,8 +664,10 @@ textarea[data-astro-cid-wiwmmv4l] {
   resize: vertical;
 }
 
-input[data-astro-cid-wiwmmv4l][type="file"] {
-  padding: 10px;
+.nota[data-astro-cid-wiwmmv4l] {
+  margin: 0;
+  font-size: .88rem;
+  color: var(--grafito-suave);
 }
 
 .revisado[data-astro-cid-wiwmmv4l] [data-astro-cid-wiwmmv4l]:invalid {

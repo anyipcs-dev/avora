@@ -110,3 +110,9 @@ test('muebles: la búsqueda se puede compartir por URL', async ({ page }) => {
   await expect(page.locator('[data-conteo]')).toHaveText('2 muebles');
   await expect(page.getByRole('searchbox', { name: 'Buscar muebles' })).toHaveValue('mesa de noche');
 });
+
+test('formulario: no pide fotos (se envían por WhatsApp)', async ({ page }) => {
+  await page.goto('/contacto/');
+  await expect(page.locator('[data-form] input[type=file]')).toHaveCount(0);
+  await expect(page.locator('[data-form]')).toContainText('compártelas por WhatsApp');
+});

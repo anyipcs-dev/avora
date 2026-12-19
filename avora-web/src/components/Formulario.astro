@@ -18,7 +18,7 @@ const { tipo = '' } = Astro.props;
       </select>
     </label>
     <label class="ancho">Cuéntanos brevemente tu proyecto<textarea name="descripcion" rows="4" required minlength="10" maxlength="1200" placeholder="¿Qué espacio quieres transformar? Medidas aproximadas, estilo que te gusta, lo que necesitas guardar…"></textarea></label>
-    <label class="ancho">Fotos del espacio (opcional, hasta 3)<input name="fotos" type="file" accept="image/jpeg,image/png,image/webp" multiple /></label>
+    <p class="nota ancho">¿Tienes fotos de tu espacio? Después de enviar, compártelas por WhatsApp y las revisamos contigo.</p>
     <label class="trampa" aria-hidden="true">Empresa<input name="empresa" tabindex="-1" autocomplete="off" /></label>
     <label class="check ancho"><input type="checkbox" name="aceptaDatos" required /> <span>Autorizo a AVORA a usar mis datos para contactarme sobre mi proyecto, según la <a href="/privacidad/">política de tratamiento de datos</a>.</span></label>
   </div>
@@ -34,19 +34,6 @@ const { tipo = '' } = Astro.props;
 
 <script>
   import { track } from '../lib/analytics.js';
-  const MAX_LADO = 1600;
-
-  async function comprimir(file) {
-    const bmp = await createImageBitmap(file);
-    const escala = Math.min(1, MAX_LADO / Math.max(bmp.width, bmp.height));
-    const c = document.createElement('canvas');
-    c.width = Math.round(bmp.width * escala); c.height = Math.round(bmp.height * escala);
-    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-    let calidad = 0.82, blob;
-    do { blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', calidad)); calidad -= 0.12; } while (blob.size > 950_000 && calidad > 0.3);
-    const b64 = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
-    return { nombre: file.name.slice(0, 100), tipo: 'image/jpeg', datos: b64 };
-  }
 
   document.querySelectorAll('[data-form]').forEach((form) => {
     const estado = form.querySelector('[data-estado]');
@@ -68,16 +55,13 @@ const { tipo = '' } = Astro.props;
         return;
       }
       const fd = new FormData(form);
-      const archivos = [...form.fotos.files].slice(0, 3);
-      boton.disabled = true; estado.textContent = archivos.length ? 'Preparando tus fotos…' : 'Enviando…';
+      boton.disabled = true; estado.textContent = 'Enviando…';
       try {
-        const fotos = await Promise.all(archivos.map(comprimir));
         const lead = {
           nombre: fd.get('nombre').trim(), whatsapp: fd.get('whatsapp').trim(), municipio: fd.get('municipio').trim(),
           tipoProyecto: fd.get('tipoProyecto'), descripcion: fd.get('descripcion').trim(), aceptaDatos: true,
-          origen: location.pathname, ...(fotos.length ? { fotos } : {}), ...(fd.get('empresa') ? { empresa: fd.get('empresa') } : {}),
+          origen: location.pathname, ...(fd.get('empresa') ? { empresa: fd.get('empresa') } : {}),
         };
-        estado.textContent = 'Enviando…';
         const r = await fetch('/api/leads', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(lead) });
         const j = await r.json().catch(() => ({}));
         if (r.ok && j.ok) {
@@ -110,7 +94,7 @@ const { tipo = '' } = Astro.props;
   label { display: grid; gap: 8px; font-size: .88rem; font-weight: 500; color: var(--grafito); }
   input, select, textarea { width: 100%; font: 400 1rem var(--fuente); color: var(--grafito); background: var(--blanco-calido); border: 1px solid var(--linea); border-radius: 10px; padding: 13px 14px; min-height: 50px; }
   textarea { resize: vertical; }
-  input[type=file] { padding: 10px; }
+  .nota { margin: 0; font-size: .88rem; color: var(--grafito-suave); }
   .revisado :invalid { border-color: #B5523B; }
   .check { display: flex; gap: 12px; align-items: flex-start; font-weight: 400; color: var(--grafito-suave); }
   .check input { width: 20px; min-height: 20px; height: 20px; margin-top: 3px; flex: none; accent-color: var(--grafito); }
