@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 
-const PAGINAS = ['/', '/muebles/', '/servicios/', '/servicios/cocinas-integrales-medellin/', '/servicios/closets-a-medida-medellin/', '/servicios/centros-de-entretenimiento/', '/servicios/escritorios-y-zonas-de-trabajo/', '/servicios/mobiliario-personalizado/', '/proyectos/', '/proceso/', '/nosotros/', '/contacto/', '/privacidad/'];
+const PAGINAS = ['/', '/ambientes/', '/servicios/', '/servicios/cocinas-integrales-medellin/', '/servicios/closets-a-medida-medellin/', '/servicios/centros-de-entretenimiento/', '/servicios/escritorios-y-zonas-de-trabajo/', '/servicios/mobiliario-personalizado/', '/proyectos/', '/proceso/', '/nosotros/', '/contacto/', '/privacidad/'];
 const CAPTURAS = '../05-Elizabeth-UXUI/reportes/capturas';
 
 for (const ruta of PAGINAS) {
@@ -36,7 +36,7 @@ test('el hero comunica y el CTA principal lleva a WhatsApp o al formulario', asy
 
 test('navegación entre pestañas con el menú', async ({ page, isMobile }) => {
   await page.goto('/');
-  for (const nombre of ['Servicios', 'Muebles', 'Proyectos', 'Proceso', 'Nosotros', 'Contacto']) {
+  for (const nombre of ['Servicios', 'Ambientes', 'Proyectos', 'Proceso', 'Nosotros', 'Contacto']) {
     if (isMobile) await page.getByRole('button', { name: 'Abrir menú' }).click();
     await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: nombre, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/${nombre.toLowerCase()}/$`));
@@ -72,43 +72,22 @@ test('formulario: valida, se llena con teclado y se envía', async ({ page }) =>
   await expect(form.getByLabel('Nombre')).toBeVisible();
 });
 
-test('muebles: cada tarjeta muestra medidas, material y precio', async ({ page }) => {
-  await page.goto('/muebles/');
-  const tarjetas = page.locator('[data-item]');
-  expect(await tarjetas.count()).toBeGreaterThanOrEqual(10);
-  for (const t of await tarjetas.all()) {
-    await expect(t).toContainText(/\d+ × \d+ × \d+ cm/);
-    await expect(t).toContainText('Melamina RH');
-    await expect(t.locator('.precio strong')).toHaveText(/\$\s?[\d.]+/);
+test('ambientes: cada render tiene etiqueta, servicio y botón a WhatsApp', async ({ page }) => {
+  await page.goto('/ambientes/');
+  const items = page.locator('.galeria > li');
+  expect(await items.count()).toBeGreaterThanOrEqual(6);
+  for (const it of await items.all()) {
+    await expect(it.locator('.etiqueta')).toHaveText('Render conceptual');
+    expect(await it.locator('img').getAttribute('src')).toMatch(/^\/img\/ambientes\/.+\.webp$/);
+    await expect(it.getByRole('link', { name: 'Quiero algo así' })).toBeVisible();
+    expect(await it.locator('a.suave').getAttribute('href')).toMatch(/^\/servicios\/.+\/$/);
   }
+  await expect(page.locator('body')).not.toContainText('$');
 });
 
-test('muebles: el buscador filtra, combina con categoría y ordena', async ({ page }) => {
-  await page.goto('/muebles/');
-  const visibles = page.locator('[data-item]:not([hidden])');
-  const total = await visibles.count();
-  await page.getByRole('searchbox', { name: 'Buscar muebles' }).fill('closet');
-  await expect(page.locator('[data-conteo]')).toHaveText('2 muebles');
-  await expect(visibles.first()).toContainText('Clóset');
-  await expect(page).toHaveURL(/q=closet/);
-  await page.getByRole('searchbox', { name: 'Buscar muebles' }).fill('');
-  await page.getByRole('group', { name: 'Categoría' }).getByRole('button', { name: 'Cocina' }).click();
-  const cocina = await visibles.count();
-  expect(cocina).toBeGreaterThan(0); expect(cocina).toBeLessThan(total);
-  for (const t of await visibles.all()) await expect(t.locator('.cat')).toHaveText('Cocina');
-  await page.getByLabel('Ordenar').selectOption('asc');
-  const precios = await visibles.evaluateAll((els) => els.map((e) => Number(e.dataset.precio)));
-  expect(precios).toEqual([...precios].sort((a, b) => a - b));
-  await page.getByRole('searchbox', { name: 'Buscar muebles' }).fill('piscina');
-  await expect(page.locator('[data-vacio]')).toBeVisible();
-  await page.getByRole('button', { name: 'Ver todos los muebles' }).click();
-  await expect(visibles).toHaveCount(total);
-});
-
-test('muebles: la búsqueda se puede compartir por URL', async ({ page }) => {
-  await page.goto('/muebles/?q=mesa%20de%20noche&cat=habitacion');
-  await expect(page.locator('[data-conteo]')).toHaveText('2 muebles');
-  await expect(page.getByRole('searchbox', { name: 'Buscar muebles' })).toHaveValue('mesa de noche');
+test('el catálogo viejo de muebles ya no existe', async ({ page }) => {
+  const r = await page.goto('/muebles/');
+  expect(r.status() === 404 || page.url().endsWith('/ambientes/')).toBeTruthy();
 });
 
 test('formulario: no pide fotos (se envían por WhatsApp)', async ({ page }) => {
@@ -125,14 +104,14 @@ test('inicio: carrusel de renders recorre la casa y cada imagen dice que es rend
   await expect(carrusel.locator('.lugar .etiqueta')).toHaveText('Render conceptual');
   await carrusel.getByRole('tab', { name: 'Ver Habitación' }).click();
   await expect(carrusel.locator('[data-lugar]').first()).toHaveText('Habitación');
-  await expect(carrusel.locator('[data-num]')).toHaveText('02');
+  await expect(carrusel.locator('[data-num]')).toHaveText('03');
   for (const img of await page.locator('main img').all()) expect(await img.getAttribute('src')).not.toMatch(/\.svg$/);
 });
 
 test('inicio: se recorre por pantallas completas', async ({ page }) => {
   await page.goto('/');
   const alto = page.viewportSize().height;
-  for (const id of ['nosotros', 'servicios', 'muebles', 'proceso', 'contacto']) {
+  for (const id of ['nosotros', 'servicios', 'ambientes', 'proceso', 'contacto']) {
     const caja = await page.locator(`#${id}`).boundingBox();
     expect(caja.height, id).toBeGreaterThanOrEqual(alto - 2);
   }

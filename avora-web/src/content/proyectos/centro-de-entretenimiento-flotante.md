@@ -2,7 +2,7 @@
 titulo: "Centro de entretenimiento flotante"
 servicio: entretenimiento
 tipo: render-conceptual
-imagen: "/img/renders/entretenimiento.webp"
+imagen: "/img/ambientes/sala.webp"
 necesidad: "Ejemplo ilustrativo: sala pequeña con cables y equipos a la vista."
 destacado: true
 ---

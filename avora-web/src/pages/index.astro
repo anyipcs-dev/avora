@@ -4,14 +4,13 @@ import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import { SITIO, PROCESO } from '../data/sitio.js';
 import { SERVICIOS } from '../data/servicios.js';
-import { MUEBLES, formatoPrecio } from '../data/muebles.js';
 import { RENDERS } from '../data/renders.js';
 import { enlaceWhatsapp } from '../lib/whatsapp.js';
 
-const destacadosMuebles = ['cajonero-3', 'closet-3-puertas', 'comoda-4-cajones'].map((id) => MUEBLES.find((m) => m.id === id));
+const destacados = ['sala', 'habitacion', 'estudio'].map((id) => RENDERS[id]);
 const ventanas = [
   { id: 'inicio', nombre: 'Inicio' }, { id: 'nosotros', nombre: 'AVORA' }, { id: 'servicios', nombre: 'Servicios' },
-  { id: 'muebles', nombre: 'Muebles' }, { id: 'proceso', nombre: 'Proceso' }, { id: 'contacto', nombre: 'Contacto' },
+  { id: 'ambientes', nombre: 'Ambientes' }, { id: 'proceso', nombre: 'Proceso' }, { id: 'contacto', nombre: 'Contacto' },
 ];
 ---
 <Base ventanas titulo="Cocinas integrales y muebles a medida en Medellín | AVORA" descripcion="AVORA diseña cocinas integrales, clósets y muebles a medida en melamina RH para apartamentos pequeños en Medellín, Valle de Aburrá y Oriente Antioqueño.">
@@ -55,21 +54,21 @@ const ventanas = [
     </div>
   </section>
 
-  <!-- 4 · Muebles -->
-  <section class="ventana hueso" id="muebles" data-tono="claro">
+  <!-- 4 · Ambientes -->
+  <section class="ventana hueso" id="ambientes" data-tono="claro">
     <div class="contenedor">
       <header class="cab revelar">
-        <p class="antetitulo">Muebles básicos</p>
-        <h2>Listos para tu cocina <em>y tus habitaciones.</em></h2>
-        <a class="enlace" href="/muebles/">Ver el catálogo con precios y medidas</a>
+        <p class="antetitulo">Ambientes</p>
+        <h2>Cada rincón de tu casa, <em>a la medida.</em></h2>
+        <a class="enlace" href="/ambientes/">Ver todos los ambientes</a>
       </header>
       <ul class="trio">
-        {destacadosMuebles.map((m, i) => (
+        {destacados.map((a, i) => (
           <li class="revelar" style={`transition-delay:${i * 100}ms`}>
-            <a href={`/muebles/?q=${encodeURIComponent(m.nombre)}`}>
-              <figure><img src={`/img/renders/muebles/${m.id}.webp`} alt={`Render 3D de referencia: ${m.nombre}`} width="800" height="600" loading="lazy" decoding="async" /><figcaption class="etiqueta">Render 3D</figcaption></figure>
-              <h3>{m.nombre}</h3>
-              <p>{m.medidas.ancho} × {m.medidas.alto} × {m.medidas.fondo} cm · desde {formatoPrecio(m.precio)}</p>
+            <a href="/ambientes/">
+              <figure><img src={a.src} alt={a.alt} width={a.ancho} height={a.alto} loading="lazy" decoding="async" /><figcaption class="etiqueta">Render conceptual</figcaption></figure>
+              <h3>{a.titulo}</h3>
+              <p>{a.lugar}</p>
             </a>
           </li>
         ))}
@@ -99,7 +98,7 @@ const ventanas = [
 
   <!-- 6 · Contacto -->
   <section class="ventana final" id="contacto" data-tono="oscuro">
-    <img class="fondo" src={RENDERS.personalizado.src} alt={RENDERS.personalizado.alt} width={RENDERS.personalizado.ancho} height={RENDERS.personalizado.alto} loading="lazy" decoding="async" />
+    <img class="fondo" src={RENDERS['cocina-l'].src} alt={RENDERS['cocina-l'].alt} width={RENDERS['cocina-l'].ancho} height={RENDERS['cocina-l'].alto} loading="lazy" decoding="async" />
     <span class="etiqueta marca-render">Render conceptual</span>
     <div class="contenedor centro revelar">
       <p class="antetitulo">Hablemos</p>
@@ -125,7 +124,7 @@ const ventanas = [
     const id = e.target.id || e.target.querySelector('[id]')?.id || e.target.parentElement?.id;
     puntos.forEach((p) => p.classList.toggle('activa', p.getAttribute('href') === `#${id}`));
   }), { threshold: 0.55 });
-  ['inicio', 'nosotros', 'servicios', 'muebles', 'proceso', 'contacto'].forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+  ['inicio', 'nosotros', 'servicios', 'ambientes', 'proceso', 'contacto'].forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
 </script>
 
 <style>
@@ -164,11 +163,11 @@ const ventanas = [
   .trio { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2.4vw, 32px); }
   @media (max-width: 720px) { .trio { grid-template-columns: 1fr; } .trio li:nth-child(n+2) { display: none; } }
   .trio a { text-decoration: none; display: block; }
-  .trio figure { position: relative; margin: 0 0 16px; aspect-ratio: 4 / 3; overflow: hidden; background: #E6DED2; }
+  .trio figure { position: relative; margin: 0 0 16px; aspect-ratio: 4 / 3.4; overflow: hidden; background: #E6DED2; }
   .trio img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
   .trio a:hover img { transform: scale(1.05); }
   .trio h3 { margin-bottom: 4px; }
-  .trio p { font-size: .88rem; color: var(--tinta-suave); margin: 0; }
+  .trio p { font-size: .66rem; letter-spacing: .26em; text-transform: uppercase; color: var(--champan); margin: 0; }
 
   .pasos { list-style: none; margin: 0 0 40px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--linea); }
   @media (max-width: 880px) { .pasos { grid-template-columns: 1fr 1fr; } }

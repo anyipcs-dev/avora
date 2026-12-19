@@ -15,7 +15,7 @@ export const SITIO = {
 
 export const NAV = [
   { href: '/servicios/', texto: 'Servicios' },
-  { href: '/muebles/', texto: 'Muebles' },
+  { href: '/ambientes/', texto: 'Ambientes' },
   { href: '/proyectos/', texto: 'Proyectos' },
   { href: '/proceso/', texto: 'Proceso' },
   { href: '/nosotros/', texto: 'Nosotros' },

@@ -2,7 +2,7 @@
 titulo: "Apartamento con cocina y estudio"
 servicio: personalizado
 tipo: render-conceptual
-imagen: "/img/renders/apartamento-estudio.webp"
+imagen: "/img/ambientes/apartamento.webp"
 necesidad: "Ejemplo ilustrativo: apartamento pequeño donde la cocina, la sala y la zona de estudio comparten el mismo espacio."
 destacado: true
 ---

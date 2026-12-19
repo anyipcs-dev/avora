@@ -1,0 +1,62 @@
+---
+// Galería de ambientes con muebles a medida (renders conceptuales). Reemplaza al antiguo catálogo de muebles.
+import Base from '../layouts/Base.astro';
+import CTA from '../components/CTA.astro';
+import { AMBIENTES } from '../data/renders.js';
+import { SERVICIOS } from '../data/servicios.js';
+import { enlaceWhatsapp } from '../lib/whatsapp.js';
+import { SITIO } from '../data/sitio.js';
+
+const servicio = Object.fromEntries(SERVICIOS.map((s) => [s.slug, s]));
+---
+<Base titulo="Ambientes con muebles a medida en Medellín | AVORA" descripcion="Inspírate con ambientes en render: cocinas, salas, habitaciones, vestidores, comedores y estudios con muebles a medida en melamina RH diseñados por AVORA.">
+  <section class="seccion">
+    <div class="contenedor">
+      <header class="cab">
+        <p class="antetitulo">Ambientes</p>
+        <h1>Espacios completos, <em>pensados a medida.</em></h1>
+        <p class="lead">Recorre cocinas, salas, habitaciones y estudios con muebles diseñados para cada rincón. Todas las imágenes son renders conceptuales: te ayudan a imaginar lo que podemos crear juntos en tu espacio.</p>
+      </header>
+
+      <ul class="galeria">
+        {AMBIENTES.map((a, i) => (
+          <li class:list={['revelar', { alto: a.alto > a.ancho, ancho: i === 0 }]}>
+            <figure>
+              <img src={a.src} alt={a.alt} width={a.ancho} height={a.alto} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+              <figcaption class="etiqueta">Render conceptual</figcaption>
+            </figure>
+            <div class="info">
+              <p class="lugar">{a.lugar}</p>
+              <h2>{a.titulo}</h2>
+              <p>{a.texto}</p>
+              <p class="acciones">
+                <a class="enlace" href={enlaceWhatsapp(`Me gustó el ambiente "${a.titulo}" de la web.`)} data-wa={`ambiente-${a.id}`} rel="noopener" target={SITIO.whatsapp ? '_blank' : undefined}>Quiero algo así</a>
+                <a class="suave" href={`/servicios/${a.servicio}/`}>{servicio[a.servicio]?.nombre}</a>
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <CTA titulo="Diseñemos el ambiente de tu hogar." />
+</Base>
+<style>
+  .cab { max-width: 760px; margin-bottom: clamp(40px, 6vw, 72px); }
+  .galeria { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(40px, 5vw, 72px) clamp(20px, 3vw, 40px); }
+  @media (max-width: 760px) { .galeria { grid-template-columns: 1fr; } }
+  .galeria li.ancho { grid-column: 1 / -1; }
+  figure { position: relative; margin: 0 0 20px; aspect-ratio: 16 / 10; overflow: hidden; background: var(--hueso); }
+  .ancho figure { aspect-ratio: 21 / 10; }
+  @media (max-width: 760px) { .ancho figure { aspect-ratio: 16 / 10; } }
+  .alto figure { aspect-ratio: 16 / 10; }
+  figure img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s cubic-bezier(.2, .7, .2, 1); }
+  li:hover figure img { transform: scale(1.04); }
+  figure .etiqueta { position: absolute; left: 14px; bottom: 14px; }
+  .lugar { margin: 0 0 6px; font-size: .66rem; letter-spacing: .28em; text-transform: uppercase; color: var(--champan); font-weight: 500; }
+  .info h2 { font-size: clamp(1.6rem, 2.4vw, 2.1rem); margin-bottom: 8px; }
+  .info p { color: var(--tinta-suave); max-width: 52ch; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; margin-top: 14px; }
+  .enlace { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; font-weight: 500; text-decoration: none; padding-bottom: 6px; border-bottom: 1px solid var(--champan); color: var(--tinta); }
+  .suave { font-size: .9rem; color: var(--tinta-suave); text-decoration: none; border-bottom: 1px solid var(--linea); }
+</style>
