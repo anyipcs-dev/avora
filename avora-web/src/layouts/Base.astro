@@ -4,21 +4,44 @@ import Logo from '../components/Logo.astro';
 import Icono from '../components/Icono.astro';
 import { SITIO, NAV } from '../data/sitio.js';
 import { enlaceWhatsapp } from '../lib/whatsapp.js';
+import { MUNICIPIOS } from '../data/municipios.js';
+import { SERVICIOS } from '../data/servicios.js';
 
 // ventanas: la página se recorre por pantallas completas (inicio).
-const { titulo, descripcion, imagen = '/img/og.jpg', jsonld, ventanas = false } = Astro.props;
+const { titulo, descripcion, imagen = '/img/og.jpg', imagenAlt = 'Cocina integral a medida diseñada por AVORA en Medellín', jsonld, ventanas = false, noindex = false } = Astro.props;
 const canonica = new URL(Astro.url.pathname, SITIO.url).href;
+// Datos estructurados (schema.org): negocio local, sitio y catálogo de servicios. Solo datos reales de AVORA:
+// sin dirección, horarios, precios ni reseñas hasta que el dueño los confirme.
+const idNegocio = `${SITIO.url}/#negocio`;
 const negocio = {
   '@context': 'https://schema.org',
-  '@type': 'HomeAndConstructionBusiness',
-  name: SITIO.nombre,
-  slogan: SITIO.eslogan,
-  url: SITIO.url,
-  email: SITIO.correo,
-  description: 'Estudio de diseño de mobiliario a medida: cocinas integrales, clósets, centros de entretenimiento y escritorios en melamina RH.',
-  areaServed: SITIO.zonas.map((z) => ({ '@type': 'Place', name: `${z}, Antioquia, Colombia` })),
-  sameAs: [SITIO.instagram.url],
-  ...(SITIO.whatsapp ? { telephone: `+${SITIO.whatsapp}` } : {}),
+  '@graph': [
+    {
+      '@type': ['HomeAndConstructionBusiness', 'FurnitureStore'],
+      '@id': idNegocio,
+      name: SITIO.nombre,
+      alternateName: 'AVORA Muebles a medida',
+      slogan: SITIO.eslogan,
+      url: `${SITIO.url}/`,
+      email: SITIO.correo,
+      image: new URL('/img/og.jpg', SITIO.url).href,
+      description: 'Estudio de diseño de mobiliario a medida en Medellín: cocinas integrales, clósets y vestidores, centros de entretenimiento, escritorios y muebles en melamina RH, con visualización 3D antes de fabricar.',
+      areaServed: [
+        ...MUNICIPIOS.map((m) => ({ '@type': 'City', name: m, containedInPlace: { '@type': 'AdministrativeArea', name: 'Antioquia, Colombia' } })),
+        { '@type': 'AdministrativeArea', name: 'Área Metropolitana del Valle de Aburrá' },
+        { '@type': 'AdministrativeArea', name: 'Oriente Antioqueño' },
+      ],
+      knowsAbout: ['Cocinas integrales', 'Clósets a medida', 'Vestidores', 'Centros de entretenimiento', 'Muebles para TV', 'Escritorios a medida', 'Mobiliario a medida', 'Melamina RH', 'Diseño de interiores para apartamentos pequeños'],
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Mobiliario a medida',
+        itemListElement: SERVICIOS.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.nombre, description: s.seoDescripcion, areaServed: 'Medellín, Valle de Aburrá y Oriente Antioqueño', provider: { '@id': idNegocio } } })),
+      },
+      sameAs: [SITIO.instagram.url],
+      ...(SITIO.whatsapp ? { telephone: `+${SITIO.whatsapp}` } : {}),
+    },
+    { '@type': 'WebSite', '@id': `${SITIO.url}/#sitio`, url: `${SITIO.url}/`, name: SITIO.nombre, inLanguage: 'es-CO', publisher: { '@id': idNegocio } },
+  ],
 };
 ---
 <!doctype html>
@@ -29,6 +52,9 @@ const negocio = {
   <title>{titulo}</title>
   <meta name="description" content={descripcion} />
   <link rel="canonical" href={canonica} />
+  <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+  <meta name="geo.region" content="CO-ANT" />
+  <meta name="geo.placename" content="Medellín" />
   <meta name="theme-color" content="#1D1714" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="sitemap" href="/sitemap-index.xml" />
@@ -39,6 +65,9 @@ const negocio = {
   <meta property="og:description" content={descripcion} />
   <meta property="og:url" content={canonica} />
   <meta property="og:image" content={new URL(imagen, SITIO.url).href} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={imagenAlt} />
   <meta name="twitter:card" content="summary_large_image" />
   <script type="application/ld+json" set:html={JSON.stringify(negocio)} />
   {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
@@ -71,7 +100,7 @@ const negocio = {
       </div>
       <div>
         <h2 class="pie-t">Secciones</h2>
-        <ul>{NAV.map((n) => <li><a href={n.href}>{n.texto}</a></li>)}</ul>
+        <ul>{NAV.map((n) => <li><a href={n.href}>{n.texto}</a></li>)}<li><a href="/#preguntas">Preguntas frecuentes</a></li></ul>
       </div>
       <div>
         <h2 class="pie-t">Contacto</h2>
@@ -83,7 +112,7 @@ const negocio = {
         </ul>
       </div>
     </div>
-    <div class="contenedor legal"><span>© {new Date().getFullYear()} AVORA · somosavora.com</span><a href="/#privacidad">Tratamiento de datos</a></div>
+    <div class="contenedor legal"><span>© {new Date().getFullYear()} AVORA · Cocinas integrales y muebles a medida en Medellín</span><a href="/#privacidad">Tratamiento de datos</a></div>
   </footer>
 
   <a class="wa-flotante" href={enlaceWhatsapp()} data-wa="flotante" rel="noopener" target={SITIO.whatsapp ? '_blank' : undefined} aria-label="Escríbenos por WhatsApp">

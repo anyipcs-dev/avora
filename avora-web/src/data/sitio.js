@@ -1,7 +1,7 @@
 // Datos de marca AVORA. Todo lo marcado PROVISIONAL debe confirmarlo el dueño.
 export const SITIO = {
   nombre: 'AVORA',
-  url: 'https://somosavora.com',
+  url: 'https://www.somosavora.com', // dominio canónico: somosavora.com redirige aquí
   eslogan: 'Diseño de soluciones inteligentes',
   correo: 'hola@somosavora.com',
   instagram: { usuario: '@mueblesintegralesmed', url: 'https://www.instagram.com/mueblesintegralesmed/' },

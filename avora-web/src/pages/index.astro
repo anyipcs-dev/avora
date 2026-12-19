@@ -10,6 +10,7 @@ import { SITIO, PROCESO, NOTA_PROCESO } from '../data/sitio.js';
 import { SERVICIOS } from '../data/servicios.js';
 import { AMBIENTES, RENDERS } from '../data/renders.js';
 import { enlaceWhatsapp } from '../lib/whatsapp.js';
+import { AREA_METROPOLITANA, ORIENTE } from '../data/municipios.js';
 
 const nombreServicio = Object.fromEntries(SERVICIOS.map((s) => [s.slug, s.nombre]));
 const grupos = {
@@ -23,8 +24,29 @@ const grupos = {
   })),
 };
 const fondoContacto = RENDERS['cocina-l'];
+
+// Preguntas frecuentes: solo reformulan información real de AVORA (servicios, cobertura, proceso).
+const lista = (xs) => xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}` : xs[0];
+const PREGUNTAS = [
+  { p: '¿Qué muebles a medida diseñan en AVORA?',
+    r: `Diseñamos, fabricamos e instalamos ${lista(SERVICIOS.map((s) => s.nombre.toLowerCase()))}. Todo se hace a la medida de tu espacio, en melamina RH.` },
+  { p: '¿En qué municipios hacen cocinas integrales y muebles a medida?',
+    r: `Trabajamos en Medellín y el Área Metropolitana del Valle de Aburrá (${lista(AREA_METROPOLITANA.filter((m) => m !== 'Medellín'))}) y en el Oriente Antioqueño (${lista(ORIENTE)}). Si estás en otro municipio, escríbenos y lo revisamos.` },
+  { p: '¿Hacen cocinas integrales para apartamentos pequeños?',
+    r: 'Sí. Diseñamos cocinas integrales a medida pensadas especialmente para apartamentos pequeños, donde cada centímetro cuenta: aprovechamos la altura y las esquinas para ganar almacenamiento y mejorar la distribución.' },
+  { p: '¿Puedo ver el diseño de mi cocina o clóset antes de fabricarlo?',
+    r: 'Sí. Te presentamos el diseño en 3D para que veas cómo se verá tu espacio antes de fabricar, y ajustamos lo que necesites.' },
+  { p: '¿Cuánto cuesta y cuánto se demora un mueble a medida?',
+    r: `Depende de las medidas, los materiales, los acabados y el alcance del proyecto. ${NOTA_PROCESO} Cuéntanos qué necesitas y te preparamos una propuesta.` },
+  { p: '¿Cómo empiezo mi proyecto con AVORA?',
+    r: 'Escríbenos por WhatsApp o llena el formulario de esta página con lo que quieres transformar. Si puedes, compártenos fotos o medidas aproximadas del espacio y te acompañamos desde el diseño hasta la instalación.' },
+];
+const jsonPreguntas = {
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: PREGUNTAS.map((q) => ({ '@type': 'Question', name: q.p, acceptedAnswer: { '@type': 'Answer', text: q.r } })),
+};
 ---
-<Base ventanas titulo="Cocinas integrales y muebles a medida en Medellín | AVORA" descripcion="AVORA diseña cocinas integrales, clósets, centros de entretenimiento, escritorios y muebles a medida en melamina RH para apartamentos en Medellín, Valle de Aburrá y Oriente Antioqueño.">
+<Base ventanas jsonld={jsonPreguntas} titulo="Cocinas integrales y muebles a medida en Medellín | AVORA" descripcion="Cocinas integrales, clósets, centros de entretenimiento y escritorios a medida en Medellín, Valle de Aburrá y Oriente Antioqueño. Diseño 3D antes de fabricar.">
   <Hero />
 
   <!-- Nosotros -->
@@ -59,7 +81,7 @@ const fondoContacto = RENDERS['cocina-l'];
           <li class="revelar" style={`transition-delay:${i * 80}ms`}>
             <button type="button" data-abrir="servicios" data-i={i}>
               <span class="n">{String(i + 1).padStart(2, '0')}</span>
-              <span class="t">{s.nombre}</span>
+              <span class="t">{s.nombre}<small>{s.corto}</small></span>
               <span class="flecha" aria-hidden="true">→</span>
             </button>
           </li>
@@ -115,6 +137,24 @@ const fondoContacto = RENDERS['cocina-l'];
     </div>
   </section>
 
+  <!-- Preguntas frecuentes -->
+  <section class="ventana hueso" id="preguntas" data-tono="claro" aria-labelledby="preguntas-titulo">
+    <div class="contenedor faq">
+      <header class="revelar">
+        <p class="antetitulo">Preguntas frecuentes</p>
+        <h2 id="preguntas-titulo">Muebles a medida en Medellín, <em>sin dudas.</em></h2>
+      </header>
+      <div class="faq-lista revelar">
+        {PREGUNTAS.map((q, i) => (
+          <details open={i === 0}>
+            <summary><h3>{q.p}</h3><span class="mas" aria-hidden="true"></span></summary>
+            <p>{q.r}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
   <!-- Contacto -->
   <section class="ventana final" id="contacto" data-tono="oscuro">
     <img class="fondo" src={fondoContacto.src} alt="" width={fondoContacto.ancho} height={fondoContacto.alto} loading="lazy" decoding="async" />
@@ -142,7 +182,7 @@ const fondoContacto = RENDERS['cocina-l'];
     <h2 id="priv-titulo">Tratamiento de datos personales</h2>
     <p class="aviso"><strong>Texto provisional.</strong> AVORA debe completar razón social, NIT y dirección conforme a la Ley 1581 de 2012 y el Decreto 1377 de 2013.</p>
     <h3>Qué datos recogemos</h3>
-    <p>Nombre, número de WhatsApp, municipio, tipo de proyecto y una descripción de lo que necesitas. Las fotografías de tu espacio, si decides compartirlas, nos llegan por WhatsApp.</p>
+    <p>Nombre, número de WhatsApp, correo electrónico, municipio, tipo de proyecto y una descripción de lo que necesitas. Las fotografías de tu espacio, si decides compartirlas, nos llegan por WhatsApp.</p>
     <h3>Para qué los usamos</h3>
     <p>Para contactarte, entender tu proyecto, preparar una propuesta y hacer seguimiento comercial. No vendemos ni cedemos tus datos a terceros.</p>
     <h3>Tus derechos</h3>
@@ -205,6 +245,22 @@ const fondoContacto = RENDERS['cocina-l'];
   .lista .t { font-family: var(--serif); font-size: clamp(1.5rem, 2.6vw, 2.3rem); font-weight: 300; line-height: 1.15; }
   .lista .flecha { font-size: 1.2rem; opacity: .5; transition: transform .4s, opacity .3s; }
   .lista button:hover .flecha { transform: translateX(6px); opacity: 1; }
+
+  .lista .t small { display: block; margin-top: 6px; font-family: var(--fuente); font-size: .86rem; font-weight: 300; line-height: 1.45; color: rgba(246, 241, 234, .62); }
+  @media (max-height: 760px) and (min-width: 900px) { .lista button { padding: 16px 0; } }
+
+  .faq { display: grid; grid-template-columns: 1fr 1.5fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
+  @media (max-width: 880px) { .faq { grid-template-columns: 1fr; } }
+  .faq-lista { border-top: 1px solid var(--linea); }
+  .faq-lista details { border-bottom: 1px solid var(--linea); }
+  .faq-lista summary { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 18px 0; cursor: pointer; list-style: none; }
+  .faq-lista summary::-webkit-details-marker { display: none; }
+  .faq-lista summary h3 { margin: 0; font-size: clamp(1.15rem, 1.6vw, 1.4rem); line-height: 1.25; }
+  .faq-lista .mas { flex: none; position: relative; width: 14px; height: 14px; }
+  .faq-lista .mas::before, .faq-lista .mas::after { content: ''; position: absolute; left: 0; top: 50%; width: 14px; height: 1px; background: var(--tinta); transition: transform .3s; }
+  .faq-lista .mas::after { transform: rotate(90deg); }
+  .faq-lista details[open] .mas::after { transform: rotate(0); }
+  .faq-lista p { margin: 0 0 20px; color: var(--tinta-suave); font-size: .95rem; max-width: 62ch; }
 
   .cab-fila { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: clamp(24px, 4vh, 44px); }
   .mover { display: flex; gap: 10px; }

@@ -8,9 +8,9 @@ import { apiLocal } from './scripts/api-local.mjs';
 const exportar = process.env.EXPORTAR === '1';
 
 export default defineConfig({
-  site: 'https://somosavora.com',
+  site: 'https://www.somosavora.com',
   trailingSlash: 'ignore', // Vercel (vercel.json) fuerza la barra final en producción
-  integrations: [sitemap({ filter: (p) => !p.includes('/404') })],
+  integrations: [sitemap({ filter: (p) => !p.includes('/404'), serialize: (item) => ({ ...item, lastmod: new Date().toISOString(), changefreq: 'monthly', priority: 1 }) })],
   build: { inlineStylesheets: 'never' },
   devToolbar: { enabled: false },
   ...(exportar ? { outDir: '../sitio-avora', compressHTML: false } : {}),

@@ -17,8 +17,8 @@ const total = String(CARRUSEL.length).padStart(2, '0');
 
   <div class="contenedor contenido">
     <div class="texto">
-      <p class="antetitulo">Estudio de diseño · Medellín</p>
-      <h1>Tu espacio tiene más posibilidades <em>de las que imaginas.</em></h1>
+      <h1 class="antetitulo">Cocinas integrales y muebles a medida en Medellín</h1>
+      <p class="titular">Tu espacio tiene más posibilidades <em>de las que imaginas.</em></p>
       <p class="lead">Mobiliario a medida que transforma tu hogar en un espacio funcional, elegante y hecho para ti.</p>
       <div class="botones">
         <a class="boton boton--claro" href={enlaceWhatsapp()} data-wa="hero" rel="noopener" target={SITIO.whatsapp ? '_blank' : undefined}>Diseña tu espacio</a>
@@ -84,12 +84,13 @@ const total = String(CARRUSEL.length).padStart(2, '0');
   .pausado .diapo.activa img, .quieto .diapo.activa img { animation-play-state: paused; }
   @keyframes acercar { from { transform: scale(1.02); } to { transform: scale(1.12); } }
   .velo { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(29, 23, 20, .62) 0%, rgba(29, 23, 20, .2) 60%, rgba(29, 23, 20, 0) 100%), linear-gradient(180deg, rgba(29, 23, 20, .5) 0%, rgba(29, 23, 20, .1) 30%, rgba(29, 23, 20, .3) 60%, rgba(29, 23, 20, .88) 100%); }
-  .texto h1, .texto .lead { text-shadow: 0 2px 24px rgba(0, 0, 0, .35); }
+  .texto .titular, .texto .lead { text-shadow: 0 2px 24px rgba(0, 0, 0, .35); }
   .contenido { padding-block: 140px clamp(48px, 8vh, 88px); display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: end; }
   @media (max-width: 880px) { .contenido { grid-template-columns: 1fr; padding-bottom: 92px; } }
   .texto { max-width: 760px; }
-  .texto h1 { color: var(--marfil); }
-  .texto h1 em { color: var(--champan-claro); }
+  .texto h1.antetitulo { font-family: var(--fuente); line-height: 1.5; text-wrap: wrap; }
+  .texto .titular { font-family: var(--serif); font-weight: 300; line-height: 1.06; letter-spacing: -.01em; margin: 0 0 .45em; text-wrap: balance; font-size: clamp(2.8rem, 6.4vw, 5.6rem); color: var(--marfil); }
+  .texto .titular em { font-style: italic; color: var(--champan-claro); }
   .texto .lead { color: rgba(246, 241, 234, .82); margin-bottom: 34px; }
   .antetitulo { color: var(--champan-claro); }
   .control { display: grid; gap: 14px; min-width: 260px; }

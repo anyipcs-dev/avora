@@ -25,7 +25,8 @@ test('la página carga, tiene SEO básico, no desborda y no muestra la etiqueta 
 
 test('el hero comunica y el CTA principal lleva a WhatsApp o al formulario', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Tu espacio tiene más posibilidades');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Cocinas integrales y muebles a medida en Medellín');
+  await expect(page.locator('.titular')).toContainText('Tu espacio tiene más posibilidades');
   const cta = page.getByRole('link', { name: 'Diseña tu espacio' }).first();
   await expect(cta).toBeInViewport();
   const href = await cta.getAttribute('href');
@@ -186,4 +187,25 @@ test('ambientes: primero el mueble y después el lugar', async ({ page }) => {
   const nombres = await page.locator('.tarjeta .nombre').allTextContents();
   for (const n of ['Centro de entretenimiento para sala', 'Clóset para habitación', 'Escritorio flotante para estudio']) expect(nombres).toContain(n);
   for (const n of nombres) expect(n).not.toMatch(/^(Sala|Habitación|Estudio|Comedor) con/);
+});
+
+test('SEO: canónica con www, h1 con la búsqueda principal y datos estructurados válidos', async ({ page }) => {
+  await page.goto('/');
+  expect(await page.locator('link[rel=canonical]').getAttribute('href')).toBe('https://www.somosavora.com/');
+  await expect(page.locator('h1')).toHaveText(/cocinas integrales y muebles a medida en medellín/i);
+  expect(await page.locator('meta[name=robots]').getAttribute('content')).toContain('index');
+  const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
+  const tipos = JSON.stringify(ld);
+  for (const t of ['HomeAndConstructionBusiness', 'FAQPage', 'OfferCatalog', 'WebSite', 'Envigado', 'Rionegro']) expect(tipos).toContain(t);
+  expect(tipos).not.toMatch(/aggregateRating|review|streetAddress/i); // sin datos inventados
+});
+
+test('preguntas frecuentes: visibles en la página y se abren', async ({ page }) => {
+  await page.goto('/#preguntas');
+  const faq = page.locator('#preguntas');
+  await expect(faq.locator('details')).toHaveCount(6);
+  const q = faq.locator('summary', { hasText: '¿En qué municipios' });
+  await q.click();
+  await expect(faq).toContainText('Sabaneta');
+  await expect(faq).toContainText('El Carmen de Viboral');
 });
