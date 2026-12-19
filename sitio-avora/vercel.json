@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
   "trailingSlash": true,
   "headers": [
     {
@@ -47,7 +48,12 @@
   ],
   "redirects": [
     {
-      "source": "/servicios/:ruta*",
+      "source": "/servicios/(.*)",
+      "destination": "/#servicios",
+      "permanent": true
+    },
+    {
+      "source": "/servicios",
       "destination": "/#servicios",
       "permanent": true
     },
@@ -86,6 +92,5 @@
       "destination": "/#privacidad",
       "permanent": true
     }
-  ],
-  "cleanUrls": false
+  ]
 }

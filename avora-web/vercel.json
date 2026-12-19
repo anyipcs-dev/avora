@@ -48,7 +48,12 @@
   ],
   "redirects": [
     {
-      "source": "/servicios/:ruta*",
+      "source": "/servicios/(.*)",
+      "destination": "/#servicios",
+      "permanent": true
+    },
+    {
+      "source": "/servicios",
       "destination": "/#servicios",
       "permanent": true
     },
