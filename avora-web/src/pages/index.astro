@@ -1,81 +1,196 @@
 ---
+// Inicio por "ventanas": cada pantalla ocupa la ventana completa y al bajar pasa a la siguiente.
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
-import Servicios from '../components/Servicios.astro';
-import Beneficios from '../components/Beneficios.astro';
-import Proyectos from '../components/Proyectos.astro';
-import Proceso from '../components/Proceso.astro';
-import CTA from '../components/CTA.astro';
-import Formulario from '../components/Formulario.astro';
-import Icono from '../components/Icono.astro';
-import { SITIO } from '../data/sitio.js';
+import { SITIO, PROCESO } from '../data/sitio.js';
+import { SERVICIOS } from '../data/servicios.js';
+import { MUEBLES, formatoPrecio } from '../data/muebles.js';
+import { RENDERS } from '../data/renders.js';
 import { enlaceWhatsapp } from '../lib/whatsapp.js';
----
-<Base titulo="Cocinas integrales y muebles a medida en Medellín | AVORA" descripcion="AVORA diseña cocinas integrales, clósets y muebles a medida en melamina RH para apartamentos pequeños en Medellín, Valle de Aburrá y Oriente Antioqueño.">
-  <Hero />
 
-  <section class="seccion presentacion">
-    <div class="contenedor dos">
-      <div class="img revelar">
-        <img src="/img/ambiente.svg" alt="Ilustración conceptual de una sala comedor contemporánea en un apartamento pequeño" width="1200" height="800" loading="lazy" />
-        <span class="etiqueta">Ilustración conceptual</span>
-      </div>
+const destacadosMuebles = ['cajonero-3', 'closet-3-puertas', 'comoda-4-cajones'].map((id) => MUEBLES.find((m) => m.id === id));
+const ventanas = [
+  { id: 'inicio', nombre: 'Inicio' }, { id: 'nosotros', nombre: 'AVORA' }, { id: 'servicios', nombre: 'Servicios' },
+  { id: 'muebles', nombre: 'Muebles' }, { id: 'proceso', nombre: 'Proceso' }, { id: 'contacto', nombre: 'Contacto' },
+];
+---
+<Base ventanas titulo="Cocinas integrales y muebles a medida en Medellín | AVORA" descripcion="AVORA diseña cocinas integrales, clósets y muebles a medida en melamina RH para apartamentos pequeños en Medellín, Valle de Aburrá y Oriente Antioqueño.">
+  <div id="inicio"><Hero /></div>
+
+  <!-- 2 · Sobre AVORA -->
+  <section class="ventana clara" id="nosotros" data-tono="claro">
+    <div class="contenedor partida">
+      <figure class="foto revelar">
+        <img src={RENDERS.apartamento.src} alt={RENDERS.apartamento.alt} width={RENDERS.apartamento.ancho} height={RENDERS.apartamento.alto} loading="lazy" decoding="async" />
+        <figcaption class="etiqueta">Render conceptual</figcaption>
+      </figure>
       <div class="revelar">
         <p class="antetitulo">Sobre AVORA</p>
-        <h2>Diseñamos pensando en cómo vives.</h2>
-        <p class="lead">Cada hogar es diferente. Por eso, creamos soluciones personalizadas que aprovechan cada espacio, combinando diseño, funcionalidad y calidad para hacer realidad el hogar que imaginas.</p>
-        <a class="enlace" href="/nosotros/">Conoce AVORA <Icono nombre="flecha" tam={18} /></a>
+        <h2>Diseñamos pensando <em>en cómo vives.</em></h2>
+        <p class="lead">Cada hogar es diferente. Creamos soluciones a medida que aprovechan cada centímetro, combinando diseño, funcionalidad y calidad.</p>
+        <a class="enlace" href="/nosotros/">Conoce AVORA</a>
       </div>
     </div>
   </section>
 
-  <Servicios />
-  <Beneficios />
+  <!-- 3 · Servicios -->
+  <section class="ventana oscura" id="servicios" data-tono="oscuro">
+    <div class="contenedor servicios">
+      <header class="revelar">
+        <p class="antetitulo">Servicios</p>
+        <h2>Soluciones a medida <em>para cada espacio.</em></h2>
+        <a class="boton boton--linea-clara" href="/servicios/">Todos los servicios</a>
+      </header>
+      <ol class="lista">
+        {SERVICIOS.map((s, i) => (
+          <li class="revelar" style={`transition-delay:${i * 80}ms`}>
+            <a href={`/servicios/${s.slug}/`}>
+              <span class="n">{String(i + 1).padStart(2, '0')}</span>
+              <span class="t">{s.nombre}</span>
+              <span class="flecha" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
 
-  <section class="seccion seccion--arena">
+  <!-- 4 · Muebles -->
+  <section class="ventana hueso" id="muebles" data-tono="claro">
     <div class="contenedor">
       <header class="cab revelar">
-        <p class="antetitulo">Proyectos destacados</p>
-        <h2>Ideas que muestran lo que tu espacio puede ser.</h2>
-        <p class="lead">Estamos construyendo nuestro portafolio. Cada imagen indica si es un proyecto instalado, un render conceptual o una propuesta de diseño.</p>
+        <p class="antetitulo">Muebles básicos</p>
+        <h2>Listos para tu cocina <em>y tus habitaciones.</em></h2>
+        <a class="enlace" href="/muebles/">Ver el catálogo con precios y medidas</a>
       </header>
-      <Proyectos soloDestacados />
-      <p class="ver"><a class="boton boton--secundario" href="/proyectos/">Conoce nuestros proyectos</a></p>
+      <ul class="trio">
+        {destacadosMuebles.map((m, i) => (
+          <li class="revelar" style={`transition-delay:${i * 100}ms`}>
+            <a href={`/muebles/?q=${encodeURIComponent(m.nombre)}`}>
+              <figure><img src={`/img/renders/muebles/${m.id}.webp`} alt={`Render 3D de referencia: ${m.nombre}`} width="800" height="600" loading="lazy" decoding="async" /><figcaption class="etiqueta">Render 3D</figcaption></figure>
+              <h3>{m.nombre}</h3>
+              <p>{m.medidas.ancho} × {m.medidas.alto} × {m.medidas.fondo} cm · desde {formatoPrecio(m.precio)}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
-  <Proceso />
-  <CTA />
+  <!-- 5 · Proceso -->
+  <section class="ventana clara" id="proceso" data-tono="claro">
+    <div class="contenedor">
+      <header class="cab revelar">
+        <p class="antetitulo">Nuestro proceso</p>
+        <h2>Del primer mensaje <em>a la instalación.</em></h2>
+      </header>
+      <ol class="pasos">
+        {PROCESO.slice(0, 4).map((p, i) => (
+          <li class="revelar" style={`transition-delay:${i * 90}ms`}>
+            <span class="n">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{p.titulo}</h3>
+            <p>{p.texto}</p>
+          </li>
+        ))}
+      </ol>
+      <a class="enlace revelar" href="/proceso/">Ver el proceso completo</a>
+    </div>
+  </section>
 
-  <section class="seccion" id="contacto">
-    <div class="contenedor dos contacto">
-      <div class="revelar">
-        <p class="antetitulo">Contacto</p>
-        <h2>Cuéntanos tu proyecto.</h2>
-        <p class="lead">Escríbenos por WhatsApp o déjanos tus datos y te contactamos. Si tienes fotos o medidas aproximadas, mejor.</p>
-        <ul class="datos">
-          <li><Icono nombre="whatsapp" tam={20} /><a href={enlaceWhatsapp()} data-wa="contacto-inicio" rel="noopener" target={SITIO.whatsapp ? '_blank' : undefined}>Escríbenos por WhatsApp</a></li>
-          <li><Icono nombre="correo" tam={20} /><a href={`mailto:${SITIO.correo}`}>{SITIO.correo}</a></li>
-          <li><Icono nombre="instagram" tam={20} /><a href={SITIO.instagram.url} rel="noopener" target="_blank">{SITIO.instagram.usuario}</a></li>
-          <li><Icono nombre="ubicacion" tam={20} /><span>{SITIO.cobertura}</span></li>
-        </ul>
+  <!-- 6 · Contacto -->
+  <section class="ventana final" id="contacto" data-tono="oscuro">
+    <img class="fondo" src={RENDERS.personalizado.src} alt={RENDERS.personalizado.alt} width={RENDERS.personalizado.ancho} height={RENDERS.personalizado.alto} loading="lazy" decoding="async" />
+    <span class="etiqueta marca-render">Render conceptual</span>
+    <div class="contenedor centro revelar">
+      <p class="antetitulo">Hablemos</p>
+      <h2>Cuéntanos tu proyecto <em>y lo diseñamos contigo.</em></h2>
+      <p class="lead">Atendemos en {SITIO.cobertura}</p>
+      <div class="botones">
+        <a class="boton boton--claro" href={enlaceWhatsapp()} data-wa="contacto-inicio" rel="noopener" target={SITIO.whatsapp ? '_blank' : undefined}>Escríbenos por WhatsApp</a>
+        <a class="boton boton--linea-clara" href="/contacto/">Déjanos tus datos</a>
       </div>
-      <div class="revelar"><Formulario /></div>
     </div>
   </section>
+
+  <nav class="puntos" aria-label="Pantallas de la página" data-puntos>
+    {ventanas.map((v, i) => <a href={`#${v.id}`} aria-label={v.nombre} class:list={{ activa: i === 0 }}><span>{v.nombre}</span></a>)}
+  </nav>
 </Base>
+
+<script>
+  // Marca el punto de la pantalla visible
+  const puntos = [...document.querySelectorAll('[data-puntos] a')];
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const id = e.target.id || e.target.querySelector('[id]')?.id || e.target.parentElement?.id;
+    puntos.forEach((p) => p.classList.toggle('activa', p.getAttribute('href') === `#${id}`));
+  }), { threshold: 0.55 });
+  ['inicio', 'nosotros', 'servicios', 'muebles', 'proceso', 'contacto'].forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+</script>
+
 <style>
-  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 88px); align-items: center; }
-  @media (max-width: 880px) { .dos { grid-template-columns: 1fr; } }
-  .img { position: relative; border-radius: 22px; overflow: hidden; aspect-ratio: 4 / 3; }
-  .img img { width: 100%; height: 100%; object-fit: cover; }
-  .img .etiqueta { position: absolute; left: 14px; top: 14px; }
-  .enlace { display: inline-flex; gap: 8px; align-items: center; text-decoration: none; font-weight: 500; border-bottom: 1px solid var(--dorado-mate); padding-bottom: 3px; }
-  .cab { max-width: 720px; margin-bottom: 44px; }
-  .ver { margin-top: 44px; text-align: center; }
-  .contacto { align-items: start; }
-  .datos { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
-  .datos li { display: flex; gap: 12px; align-items: flex-start; overflow-wrap: anywhere; }
-  .datos :global(svg) { flex: none; color: var(--madera); margin-top: 3px; }
-  .datos a { text-decoration: none; border-bottom: 1px solid var(--linea); }
+  /* Cada ventana ocupa la pantalla y el scroll se detiene en cada una */
+  :global(html.ventanas) { scroll-snap-type: y proximity; }
+  @media (min-width: 900px) and (min-height: 640px) { :global(html.ventanas) { scroll-snap-type: y mandatory; } }
+  #inicio, .ventana { scroll-snap-align: start; }
+  .ventana { position: relative; min-height: 100svh; display: flex; align-items: center; padding-block: 110px 72px; }
+  .ventana > .contenedor { width: min(100% - 40px, var(--ancho)); }
+  .clara { background: var(--marfil); }
+  .hueso { background: var(--hueso); }
+  .oscura { background: var(--espresso); color: var(--marfil); }
+  .oscura h2 { color: var(--marfil); }
+  .oscura h2 em { color: var(--champan-claro); }
+
+  .partida { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(36px, 7vw, 110px); align-items: center; }
+  @media (max-width: 880px) { .partida { grid-template-columns: 1fr; } }
+  .foto { position: relative; margin: 0; aspect-ratio: 4 / 3.2; overflow: hidden; }
+  .foto img { width: 100%; height: 100%; object-fit: cover; }
+  .foto .etiqueta, figure .etiqueta { position: absolute; left: 14px; bottom: 14px; }
+  .enlace { display: inline-block; font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; font-weight: 500; text-decoration: none; padding-bottom: 6px; border-bottom: 1px solid var(--champan); margin-top: 8px; }
+
+  .servicios { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(36px, 7vw, 110px); align-items: center; }
+  @media (max-width: 880px) { .servicios { grid-template-columns: 1fr; } }
+  .servicios header .boton { margin-top: 12px; }
+  .lista { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linea-clara); }
+  .lista li { border-bottom: 1px solid var(--linea-clara); }
+  .lista a { display: grid; grid-template-columns: 48px 1fr auto; align-items: baseline; gap: 12px; padding: 22px 0; text-decoration: none; transition: padding .4s ease, color .3s; }
+  .lista a:hover { padding-left: 14px; color: var(--champan-claro); }
+  .lista .n { font-size: .7rem; letter-spacing: .2em; color: var(--champan); }
+  .lista .t { font-family: var(--serif); font-size: clamp(1.5rem, 2.6vw, 2.3rem); font-weight: 300; line-height: 1.15; }
+  .lista .flecha { font-size: 1.2rem; opacity: .5; transition: transform .4s, opacity .3s; }
+  .lista a:hover .flecha { transform: translateX(6px); opacity: 1; }
+
+  .cab { max-width: 760px; margin-bottom: clamp(28px, 5vh, 56px); }
+  .trio { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2.4vw, 32px); }
+  @media (max-width: 720px) { .trio { grid-template-columns: 1fr; } .trio li:nth-child(n+2) { display: none; } }
+  .trio a { text-decoration: none; display: block; }
+  .trio figure { position: relative; margin: 0 0 16px; aspect-ratio: 4 / 3; overflow: hidden; background: #E6DED2; }
+  .trio img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
+  .trio a:hover img { transform: scale(1.05); }
+  .trio h3 { margin-bottom: 4px; }
+  .trio p { font-size: .88rem; color: var(--tinta-suave); margin: 0; }
+
+  .pasos { list-style: none; margin: 0 0 40px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--linea); }
+  @media (max-width: 880px) { .pasos { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .pasos { grid-template-columns: 1fr; } }
+  .pasos li { padding: 28px 24px 8px 0; }
+  .pasos .n { display: block; font-family: var(--serif); font-size: 2.6rem; font-weight: 300; color: var(--champan); line-height: 1; margin-bottom: 14px; }
+  .pasos p { font-size: .92rem; color: var(--tinta-suave); }
+
+  .final { color: var(--marfil); overflow: hidden; isolation: isolate; }
+  .final .fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+  .final::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(29, 23, 20, .74); }
+  .marca-render { position: absolute; left: 20px; bottom: 20px; }
+  .centro { text-align: center; display: grid; justify-items: center; }
+  .centro h2 { color: var(--marfil); max-width: 16ch; }
+  .centro h2 em { color: var(--champan-claro); }
+  .centro .lead { color: rgba(246, 241, 234, .8); margin-bottom: 32px; }
+  .centro .botones { justify-content: center; }
+
+  .puntos { position: fixed; right: 22px; top: 50%; translate: 0 -50%; z-index: 30; display: grid; gap: 14px; mix-blend-mode: difference; }
+  .puntos a { position: relative; display: block; width: 9px; height: 9px; border-radius: 50%; border: 1px solid #fff; transition: background .3s, transform .3s; }
+  .puntos a.activa { background: #fff; transform: scale(1.2); }
+  .puntos span { position: absolute; right: 22px; top: 50%; translate: 0 -50%; white-space: nowrap; font-size: .62rem; letter-spacing: .24em; text-transform: uppercase; color: #fff; opacity: 0; transition: opacity .3s; }
+  .puntos a:hover span, .puntos a:focus-visible span { opacity: 1; }
+  @media (max-width: 880px) { .puntos { display: none; } }
 </style>

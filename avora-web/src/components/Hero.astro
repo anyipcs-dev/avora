@@ -1,50 +1,109 @@
 ---
+// Portada: carrusel de renders a pantalla completa que recorre la casa (cocina, habitación, sala…).
 import { enlaceWhatsapp } from '../lib/whatsapp.js';
 import { SITIO } from '../data/sitio.js';
+import { CARRUSEL } from '../data/renders.js';
+const total = String(CARRUSEL.length).padStart(2, '0');
 ---
-<section class="hero">
-  <div class="contenedor hero-grid">
+<section class="hero ventana" data-tono="oscuro" aria-roledescription="carrusel" aria-label="Recorrido por la casa en renders" data-carrusel>
+  <ul class="diapos">
+    {CARRUSEL.map((r, i) => (
+      <li class:list={['diapo', { activa: i === 0 }]} aria-hidden={i === 0 ? undefined : 'true'} data-diapo data-lugar={r.lugar}>
+        <img src={r.src} alt={r.alt} width={r.ancho} height={r.alto} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />
+      </li>
+    ))}
+  </ul>
+  <div class="velo" aria-hidden="true"></div>
+
+  <div class="contenedor contenido">
     <div class="texto">
       <p class="antetitulo">Estudio de diseño · Medellín</p>
-      <h1>Tu espacio tiene más posibilidades de las que imaginas.</h1>
-      <p class="lead">Diseñamos soluciones de mobiliario a medida para transformar tu hogar en un espacio funcional, elegante y hecho para ti.</p>
+      <h1>Tu espacio tiene más posibilidades <em>de las que imaginas.</em></h1>
+      <p class="lead">Mobiliario a medida que transforma tu hogar en un espacio funcional, elegante y hecho para ti.</p>
       <div class="botones">
-        <a class="boton boton--primario" href={enlaceWhatsapp()} data-wa="hero" rel="noopener" target={SITIO.whatsapp ? '_blank' : undefined}>Diseña tu espacio</a>
-        <a class="boton boton--secundario" href="#servicios">Explora nuestros servicios</a>
+        <a class="boton boton--claro" href={enlaceWhatsapp()} data-wa="hero" rel="noopener" target={SITIO.whatsapp ? '_blank' : undefined}>Diseña tu espacio</a>
+        <a class="boton boton--linea-clara" href="#servicios">Ver servicios</a>
       </div>
     </div>
-    <figure class="visual">
-      <div class="lienzo" data-hero3d>
-        <img src="/img/cocina.svg" alt="Ilustración conceptual de una cocina integral a medida en tonos arena, madera y grafito" width="1200" height="800" fetchpriority="high" />
+
+    <div class="control">
+      <p class="lugar"><span data-lugar>{CARRUSEL[0].lugar}</span><span class="etiqueta">Render conceptual</span></p>
+      <div class="barras" role="tablist" aria-label="Elegir ambiente">
+        {CARRUSEL.map((r, i) => (
+          <button type="button" role="tab" class:list={['barra', { activa: i === 0 }]} aria-selected={i === 0 ? 'true' : 'false'} aria-label={`Ver ${r.lugar}`} data-ir={i}><span></span></button>
+        ))}
       </div>
-      <figcaption><span class="etiqueta">Visualización 3D conceptual</span><span class="pista">Arrastra para girar</span></figcaption>
-    </figure>
+      <p class="contador"><span data-num>01</span> / {total}</p>
+    </div>
   </div>
+  <a class="bajar" href="#nosotros" aria-label="Bajar a la siguiente pantalla"><span></span></a>
 </section>
 
 <script>
-  const cont = document.querySelector('[data-hero3d]');
-  const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const webgl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
-  if (cont && webgl && !reducido) {
-    const cargar = () => import('../lib/hero3d.js').then((m) => m.montarCocina3D(cont)).catch(() => {});
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { io.disconnect(); cargar(); } });
-      io.observe(cont);
-    } else cargar();
-  } else document.querySelector('.pista')?.remove();
+  const raiz = document.querySelector('[data-carrusel]');
+  if (raiz) {
+    const diapos = [...raiz.querySelectorAll('[data-diapo]')];
+    const barras = [...raiz.querySelectorAll('[data-ir]')];
+    const lugar = raiz.querySelector('[data-lugar]');
+    const num = raiz.querySelector('[data-num]');
+    const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ESPERA = 6500;
+    let actual = 0, temporizador = 0, pausado = false;
+    const ir = (i) => {
+      actual = (i + diapos.length) % diapos.length;
+      diapos.forEach((d, k) => { d.classList.toggle('activa', k === actual); d.toggleAttribute('aria-hidden', k !== actual); });
+      barras.forEach((b, k) => { b.classList.toggle('activa', k === actual); b.setAttribute('aria-selected', String(k === actual)); });
+      lugar.textContent = diapos[actual].dataset.lugar;
+      num.textContent = String(actual + 1).padStart(2, '0');
+      programar();
+    };
+    const programar = () => { clearTimeout(temporizador); if (!reducido && !pausado) temporizador = setTimeout(() => ir(actual + 1), ESPERA); };
+    barras.forEach((b) => b.addEventListener('click', () => ir(Number(b.dataset.ir))));
+    raiz.addEventListener('mouseenter', () => { pausado = true; raiz.classList.add('pausado'); clearTimeout(temporizador); });
+    raiz.addEventListener('mouseleave', () => { pausado = false; raiz.classList.remove('pausado'); programar(); });
+    document.addEventListener('visibilitychange', () => (document.hidden ? clearTimeout(temporizador) : programar()));
+    // deslizar con el dedo
+    let x0 = null;
+    raiz.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') x0 = e.clientX; });
+    raiz.addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) ir(actual + (e.clientX < x0 ? 1 : -1)); x0 = null; });
+    raiz.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') ir(actual + 1); if (e.key === 'ArrowLeft') ir(actual - 1); });
+    if (reducido) raiz.classList.add('quieto');
+    programar();
+  }
 </script>
 
 <style>
-  .hero { padding: clamp(28px, 5vw, 64px) 0 clamp(56px, 8vw, 96px); background: linear-gradient(180deg, var(--blanco-calido) 0%, var(--arena) 100%); overflow: hidden; }
-  .hero-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
-  @media (max-width: 880px) { .hero-grid { grid-template-columns: 1fr; } }
-  .texto h1 { margin-bottom: 20px; }
-  .texto .lead { margin-bottom: 32px; }
-  .visual { margin: 0; }
-  .lienzo { position: relative; aspect-ratio: 3 / 2; border-radius: 22px; overflow: hidden; background: #EFE8DC; box-shadow: var(--sombra); touch-action: pan-y; }
-  .lienzo img, .lienzo :global(canvas) { width: 100%; height: 100%; object-fit: cover; }
-  .lienzo :global(canvas) { position: absolute; inset: 0; cursor: grab; }
-  figcaption { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 12px; }
-  .pista { font-size: .8rem; color: var(--grafito-suave); }
+  .hero { position: relative; min-height: 100svh; display: flex; align-items: flex-end; color: var(--marfil); background: var(--espresso); overflow: hidden; isolation: isolate; }
+  .diapos { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; z-index: -2; }
+  .diapo { position: absolute; inset: 0; opacity: 0; transition: opacity 1.6s ease; }
+  .diapo.activa { opacity: 1; }
+  .diapo img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); }
+  .diapo.activa img { animation: acercar 9s ease-out forwards; }
+  .pausado .diapo.activa img, .quieto .diapo.activa img { animation-play-state: paused; }
+  @keyframes acercar { from { transform: scale(1.02); } to { transform: scale(1.12); } }
+  .velo { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(29, 23, 20, .62) 0%, rgba(29, 23, 20, .2) 60%, rgba(29, 23, 20, 0) 100%), linear-gradient(180deg, rgba(29, 23, 20, .5) 0%, rgba(29, 23, 20, .1) 30%, rgba(29, 23, 20, .3) 60%, rgba(29, 23, 20, .88) 100%); }
+  .texto h1, .texto .lead { text-shadow: 0 2px 24px rgba(0, 0, 0, .35); }
+  .contenido { padding-block: 140px clamp(48px, 8vh, 88px); display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: end; }
+  @media (max-width: 880px) { .contenido { grid-template-columns: 1fr; padding-bottom: 92px; } }
+  .texto { max-width: 760px; }
+  .texto h1 { color: var(--marfil); }
+  .texto h1 em { color: var(--champan-claro); }
+  .texto .lead { color: rgba(246, 241, 234, .82); margin-bottom: 34px; }
+  .antetitulo { color: var(--champan-claro); }
+  .control { display: grid; gap: 14px; min-width: 260px; }
+  .lugar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0; font-family: var(--serif); font-style: italic; font-size: 1.6rem; }
+  .lugar .etiqueta { font-style: normal; background: rgba(246, 241, 234, .14); }
+  .barras { display: flex; gap: 8px; }
+  .barra { flex: 1; height: 22px; padding: 0; background: none; border: 0; cursor: pointer; display: flex; align-items: center; }
+  .barra span { display: block; width: 100%; height: 1px; background: rgba(246, 241, 234, .35); position: relative; overflow: hidden; }
+  .barra span::after { content: ''; position: absolute; inset: 0; background: var(--marfil); transform: scaleX(0); transform-origin: left; }
+  .barra.activa span::after { animation: llenar 6.5s linear forwards; }
+  .pausado .barra.activa span::after { animation-play-state: paused; }
+  .quieto .barra.activa span::after { animation: none; transform: scaleX(1); }
+  @keyframes llenar { to { transform: scaleX(1); } }
+  .contador { margin: 0; font-size: .7rem; letter-spacing: .3em; color: rgba(246, 241, 234, .7); }
+  .bajar { position: absolute; left: 50%; bottom: 22px; translate: -50% 0; width: 22px; height: 38px; border: 1px solid rgba(246, 241, 234, .5); border-radius: 12px; }
+  .bajar span { position: absolute; left: 50%; top: 8px; width: 2px; height: 7px; margin-left: -1px; background: var(--marfil); border-radius: 2px; animation: rueda 2s ease-in-out infinite; }
+  @keyframes rueda { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(12px); } }
+  @media (max-width: 880px) { .bajar { display: none; } }
 </style>
