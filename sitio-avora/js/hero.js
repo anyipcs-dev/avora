@@ -1,133 +1,55 @@
-// \0vite/preload-helper.js
-var scriptRel = /* @__PURE__ */ (function detectScriptRel() {
-	const relList = typeof document !== "undefined" && document.createElement("link").relList;
-	return relList && relList.supports && relList.supports("modulepreload") ? "modulepreload" : "preload";
-})();
-var assetsURL = function(dep) {
-	return "/" + dep;
-};
-var seen = {};
-var failedCssLinks = {};
-var isCssPreloadUrl = function isCssPreloadUrl(url) {
-	return url.pathname.endsWith(".css");
-};
-var preloadOnce = function preloadOnce(seen, href, preload) {
-	if (href in seen) return seen[href];
-	const promise = preload();
-	if (!promise) {
-		seen[href] = void 0;
-		return;
-	}
-	const preloadPromise = promise.then(() => {
-		seen[href] = void 0;
-	}, (err) => {
-		delete seen[href];
-		throw err;
-	});
-	seen[href] = preloadPromise;
-	return preloadPromise;
-};
-var __vitePreload = function preload(baseModule, deps, importerUrl) {
-	let promise = Promise.resolve();
-	if (deps && deps.length > 0) {
-		let preloadedHrefs;
-		const cspNonceMeta = document.querySelector("meta[property=csp-nonce]");
-		const cspNonce = cspNonceMeta?.nonce || cspNonceMeta?.getAttribute("nonce");
-		function allSettled(promises) {
-			return Promise.all(promises.map((p) => Promise.resolve(p).then((value) => ({
-				status: "fulfilled",
-				value
-			}), (reason) => ({
-				status: "rejected",
-				reason
-			}))));
-		}
-		function importMetaResolve(specifier) {
-			if (import.meta.resolve) return new URL(import.meta.resolve(specifier));
-			return new URL(
-				specifier,
-				/** #__KEEP__ */
-				import.meta.url
-			);
-		}
-		promise = allSettled(deps.map((depString) => {
-			depString = assetsURL(depString, importerUrl);
-			const dep = importMetaResolve(depString);
-			const isCss = isCssPreloadUrl(dep);
-			return preloadOnce(seen, dep.href, () => {
-				if (preloadedHrefs === void 0) {
-					preloadedHrefs = {
-						all: /* @__PURE__ */ new Set(),
-						styles: /* @__PURE__ */ new Set()
-					};
-					const links = document.getElementsByTagName("link");
-					for (let i = links.length - 1; i >= 0; i--) {
-						const link = links[i];
-						preloadedHrefs.all.add(link.href);
-						if (link.rel === "stylesheet") preloadedHrefs.styles.add(link.href);
-					}
-				}
-				const preloadedHrefSet = isCss ? preloadedHrefs.styles : preloadedHrefs.all;
-				const failedCssLink = isCss ? failedCssLinks[dep.href] : void 0;
-				if (!failedCssLink && preloadedHrefSet.has(dep.href)) return;
-				const link = document.createElement("link");
-				link.rel = isCss ? "stylesheet" : scriptRel;
-				if (!isCss) link.as = "script";
-				link.crossOrigin = "";
-				link.href = dep.href;
-				if (cspNonce) link.setAttribute("nonce", cspNonce);
-				if (failedCssLink) delete failedCssLinks[dep.href];
-				if (failedCssLink?.isConnected) failedCssLink.replaceWith(link);
-				else document.head.appendChild(link);
-				if (isCss) return new Promise((res, rej) => {
-					const handleSettle = (e) => {
-						link.removeEventListener("load", handleSettle);
-						link.removeEventListener("error", handleSettle);
-						if (e.type === "error") {
-							failedCssLinks[dep.href] = link;
-							rej(/* @__PURE__ */ new Error(`Unable to preload CSS for ${dep}`));
-						} else res(e);
-					};
-					link.addEventListener("load", handleSettle);
-					link.addEventListener("error", handleSettle);
-				});
-			});
-		}).filter((p) => p !== void 0));
-	}
-	function handlePreloadError(err) {
-		const e = new Event("vite:preloadError", { cancelable: true });
-		e.payload = err;
-		window.dispatchEvent(e);
-		if (!e.defaultPrevented) throw err;
-	}
-	return promise.then((res) => {
-		for (const item of res || []) {
-			if (item.status !== "rejected") continue;
-			handlePreloadError(item.reason);
-		}
-		return baseModule().catch(handlePreloadError);
-	});
-};
 // src/components/Hero.astro?astro&type=script&index=0&lang.ts
-var cont = document.querySelector("[data-hero3d]");
-var reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-var webgl = (() => {
-	try {
-		const c = document.createElement("canvas");
-		return !!(c.getContext("webgl2") || c.getContext("webgl"));
-	} catch {
-		return false;
-	}
-})();
-if (cont && webgl && !reducido) {
-	const cargar = () => __vitePreload(() => import("./hero3d.js").then((m) => m.montarCocina3D(cont)), []).catch(() => {});
-	if ("IntersectionObserver" in window) {
-		const io = new IntersectionObserver((es) => {
-			if (es[0].isIntersecting) {
-				io.disconnect();
-				cargar();
-			}
+var raiz = document.querySelector("[data-carrusel]");
+if (raiz) {
+	const diapos = [...raiz.querySelectorAll("[data-diapo]")];
+	const barras = [...raiz.querySelectorAll("[data-ir]")];
+	const lugar = raiz.querySelector("[data-lugar]");
+	const num = raiz.querySelector("[data-num]");
+	const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	const ESPERA = 6500;
+	let actual = 0, temporizador = 0, pausado = false;
+	const ir = (i) => {
+		actual = (i + diapos.length) % diapos.length;
+		diapos.forEach((d, k) => {
+			d.classList.toggle("activa", k === actual);
+			d.toggleAttribute("aria-hidden", k !== actual);
 		});
-		io.observe(cont);
-	} else cargar();
-} else document.querySelector(".pista")?.remove();
+		barras.forEach((b, k) => {
+			b.classList.toggle("activa", k === actual);
+			b.setAttribute("aria-selected", String(k === actual));
+		});
+		lugar.textContent = diapos[actual].dataset.lugar;
+		num.textContent = String(actual + 1).padStart(2, "0");
+		programar();
+	};
+	const programar = () => {
+		clearTimeout(temporizador);
+		if (!reducido && !pausado) temporizador = setTimeout(() => ir(actual + 1), ESPERA);
+	};
+	barras.forEach((b) => b.addEventListener("click", () => ir(Number(b.dataset.ir))));
+	raiz.addEventListener("mouseenter", () => {
+		pausado = true;
+		raiz.classList.add("pausado");
+		clearTimeout(temporizador);
+	});
+	raiz.addEventListener("mouseleave", () => {
+		pausado = false;
+		raiz.classList.remove("pausado");
+		programar();
+	});
+	document.addEventListener("visibilitychange", () => document.hidden ? clearTimeout(temporizador) : programar());
+	let x0 = null;
+	raiz.addEventListener("pointerdown", (e) => {
+		if (e.pointerType !== "mouse") x0 = e.clientX;
+	});
+	raiz.addEventListener("pointerup", (e) => {
+		if (x0 !== null && Math.abs(e.clientX - x0) > 50) ir(actual + (e.clientX < x0 ? 1 : -1));
+		x0 = null;
+	});
+	raiz.addEventListener("keydown", (e) => {
+		if (e.key === "ArrowRight") ir(actual + 1);
+		if (e.key === "ArrowLeft") ir(actual - 1);
+	});
+	if (reducido) raiz.classList.add("quieto");
+	programar();
+}

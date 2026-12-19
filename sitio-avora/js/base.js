@@ -14,6 +14,13 @@ var cab = document.querySelector("[data-cabecera]");
 var marcar = () => cab?.classList.toggle("con-fondo", window.scrollY > 10);
 marcar();
 window.addEventListener("scroll", marcar, { passive: true });
+var tonos = document.querySelectorAll("[data-tono]");
+if (tonos.length && cab) {
+	const vigila = new IntersectionObserver((es) => es.forEach((e) => {
+		if (e.isIntersecting) cab.classList.toggle("sobre-oscuro", e.target.dataset.tono === "oscuro");
+	}), { rootMargin: "-36px 0px -90% 0px" });
+	tonos.forEach((t) => vigila.observe(t));
+}
 var io = new IntersectionObserver((es) => es.forEach((e) => {
 	if (e.isIntersecting) {
 		e.target.classList.add("visible");
