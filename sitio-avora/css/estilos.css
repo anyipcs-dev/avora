@@ -984,12 +984,6 @@ html.con-ventana {
   grid-column: 1 / -1;
 }
 
-.ayuda[data-astro-cid-wiwmmv4l] {
-  font-size: .78rem;
-  font-weight: 400;
-  color: var(--grafito-suave);
-}
-
 .opcional[data-astro-cid-wiwmmv4l] {
   font-weight: 400;
   color: var(--grafito-suave);
@@ -1087,6 +1081,12 @@ input[data-astro-cid-wiwmmv4l], select[data-astro-cid-wiwmmv4l], textarea[data-a
   border-radius: var(--radio);
   padding: 13px 14px;
   min-height: 50px;
+}
+
+input[data-astro-cid-wiwmmv4l], select[data-astro-cid-wiwmmv4l] {
+  height: 52px;
+  min-height: 52px;
+  line-height: 1.2;
 }
 
 textarea[data-astro-cid-wiwmmv4l] {

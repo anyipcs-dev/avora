@@ -10,7 +10,7 @@ const { tipo = '' } = Astro.props;
 <form class="formulario" data-form novalidate>
   <div class="campos">
     <label>Nombre<input name="nombre" autocomplete="name" required minlength="2" maxlength="80" /></label>
-    <label>WhatsApp<input name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" required minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="3001234567" aria-describedby="f-wa-ayuda" data-wa-input /><small class="ayuda" id="f-wa-ayuda">10 números, sin +57</small></label>
+    <label>WhatsApp<input name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" required minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="3001234567" data-wa-input /></label>
     <label>Correo electrónico<input name="correo" type="email" inputmode="email" autocomplete="email" required maxlength="120" placeholder="tucorreo@ejemplo.com" /></label>
     <div class="campo" data-buscador>
       <label for="f-municipio-buscar">Municipio o ciudad</label>
@@ -169,7 +169,6 @@ const { tipo = '' } = Astro.props;
   .campo { display: grid; gap: 8px; }
   .campo > label { font-size: .88rem; font-weight: 500; color: var(--grafito); }
   .otro { grid-column: 1 / -1; }
-  .ayuda { font-size: .78rem; font-weight: 400; color: var(--grafito-suave); }
   .opcional { font-weight: 400; color: var(--grafito-suave); }
   .combo { position: relative; }
   .opciones { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); max-height: 260px; overflow-y: auto; margin: 0; padding: 6px 0; list-style: none; background: var(--blanco); border: 1px solid var(--linea); box-shadow: 0 18px 40px -20px rgba(29, 23, 20, .45); }
@@ -185,6 +184,7 @@ const { tipo = '' } = Astro.props;
   @media (max-width: 640px) { .campos { grid-template-columns: 1fr; } }
   label { display: grid; gap: 8px; font-size: .88rem; font-weight: 500; color: var(--grafito); }
   input, select, textarea { width: 100%; font: 400 1rem var(--fuente); color: var(--grafito); background: var(--blanco); border: 1px solid var(--linea); border-radius: var(--radio); padding: 13px 14px; min-height: 50px; }
+  input, select { height: 52px; min-height: 52px; line-height: 1.2; }
   textarea { resize: vertical; }
   .nota { margin: 0; font-size: .88rem; color: var(--grafito-suave); }
   .revisado :invalid { border-color: #B5523B; }
