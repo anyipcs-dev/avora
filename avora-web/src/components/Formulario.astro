@@ -1,5 +1,6 @@
 ---
-// Formulario corto de solicitud de asesoría. Envía a /api/leads según el contrato lead 1.0.0.
+// Formulario corto de solicitud de asesoría. Envía a /api/leads según el contrato lead 1.1.0.
+import { MUNICIPIOS, OTRO } from '../data/municipios.js';
 const TIPOS = [
   ['cocina', 'Cocina integral'], ['closet', 'Clóset o vestidor'], ['entretenimiento', 'Centro de entretenimiento'],
   ['escritorio', 'Escritorio o zona de trabajo'], ['personalizado', 'Otro mueble a medida'], ['no-se-aun', 'Aún no lo sé'],
@@ -10,8 +11,16 @@ const { tipo = '' } = Astro.props;
   <div class="campos">
     <label>Nombre<input name="nombre" autocomplete="name" required minlength="2" maxlength="80" /></label>
     <label>WhatsApp<input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+57 300 000 0000" pattern="[+]?[0-9 ]{10,16}" /></label>
-    <label>Municipio o ciudad<input name="municipio" autocomplete="address-level2" required minlength="2" maxlength="60" placeholder="Medellín, Envigado, Rionegro…" /></label>
-    <label>Tipo de proyecto
+    <label>Correo electrónico<input name="correo" type="email" inputmode="email" autocomplete="email" required maxlength="120" placeholder="tucorreo@ejemplo.com" /></label>
+    <div class="campo"><label for="f-municipio">Municipio o ciudad</label>
+      <select id="f-municipio" name="municipio" required data-municipio>
+        <option value="" disabled selected>Elige tu municipio</option>
+        {MUNICIPIOS.map((g) => <optgroup label={g.grupo}>{g.opciones.map((m) => <option value={m}>{m}</option>)}</optgroup>)}
+        <option value={OTRO}>Otro (no está en la lista)</option>
+      </select>
+    </div>
+    <label class="otro" data-otro hidden>¿Cuál municipio o ciudad?<input name="municipioOtro" autocomplete="address-level2" minlength="2" maxlength="60" placeholder="Escribe tu municipio o ciudad" /></label>
+    <label class="ancho">Tipo de proyecto
       <select name="tipoProyecto" required>
         <option value="" disabled selected={!tipo}>Elige una opción</option>
         {TIPOS.map(([v, t]) => <option value={v} selected={v === tipo}>{t}</option>)}
@@ -39,6 +48,13 @@ const { tipo = '' } = Astro.props;
     const estado = form.querySelector('[data-estado]');
     const boton = form.querySelector('button[type=submit]');
     const gracias = form.querySelector('[data-gracias]');
+    // "Otro": muestra el campo para escribir el municipio y lo vuelve obligatorio
+    const selMunicipio = form.querySelector('[data-municipio]');
+    const cajaOtro = form.querySelector('[data-otro]');
+    const inputOtro = cajaOtro.querySelector('input');
+    const verOtro = () => { const si = selMunicipio.value === 'Otro'; cajaOtro.hidden = !si; inputOtro.required = si; if (!si) inputOtro.value = ''; };
+    selMunicipio.addEventListener('change', () => { verOtro(); if (!cajaOtro.hidden) inputOtro.focus(); });
+    form.addEventListener('reset', () => setTimeout(verOtro));
     form.querySelector('[data-otra]').addEventListener('click', () => {
       gracias.hidden = true;
       form.classList.remove('enviado', 'revisado');
@@ -58,7 +74,8 @@ const { tipo = '' } = Astro.props;
       boton.disabled = true; estado.textContent = 'Enviando…';
       try {
         const lead = {
-          nombre: fd.get('nombre').trim(), whatsapp: fd.get('whatsapp').trim(), municipio: fd.get('municipio').trim(),
+          nombre: fd.get('nombre').trim(), whatsapp: fd.get('whatsapp').trim(), correo: fd.get('correo').trim(), municipio: fd.get('municipio'),
+          ...(fd.get('municipio') === 'Otro' ? { municipioOtro: fd.get('municipioOtro').trim() } : {}),
           tipoProyecto: fd.get('tipoProyecto'), descripcion: fd.get('descripcion').trim(), aceptaDatos: true,
           origen: location.pathname, ...(fd.get('empresa') ? { empresa: fd.get('empresa') } : {}),
         };
@@ -90,6 +107,10 @@ const { tipo = '' } = Astro.props;
   .formulario { background: var(--marfil); color: var(--tinta); border: 0; border-radius: var(--radio); padding: clamp(20px, 4vw, 40px); box-shadow: var(--sombra); }
   .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 24px; }
   .ancho { grid-column: 1 / -1; }
+  .campo { display: grid; gap: 8px; }
+  .campo > label { font-size: .88rem; font-weight: 500; color: var(--grafito); }
+  .otro { grid-column: 1 / -1; }
+  .otro[hidden] { display: none; }
   @media (max-width: 640px) { .campos { grid-template-columns: 1fr; } }
   label { display: grid; gap: 8px; font-size: .88rem; font-weight: 500; color: var(--grafito); }
   input, select, textarea { width: 100%; font: 400 1rem var(--fuente); color: var(--grafito); background: var(--blanco); border: 1px solid var(--linea); border-radius: var(--radio); padding: 13px 14px; min-height: 50px; }

@@ -19,7 +19,8 @@
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "astro": "^7.4.13",
-    "firebase-admin": "^14.5.1"
+    "firebase-admin": "^14.5.1",
+    "nodemailer": "^10.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1"

@@ -60,16 +60,17 @@ test('carrusel: el nombre del ambiente cambia con la imagen', async ({ page }) =
   const carrusel = page.locator('[data-carrusel]');
   await expect(carrusel.locator('[data-diapo] img')).toHaveCount(6);
   const lugar = carrusel.locator('[data-lugar-texto]');
-  await expect(lugar).toHaveText('Cocina');
-  await carrusel.getByRole('tab', { name: 'Ver Sala' }).click();
-  await expect(lugar).toHaveText('Sala');
+  await expect(lugar).toHaveText('Cocina integral');
+  await carrusel.getByRole('tab', { name: 'Ver centro de entretenimiento para sala' }).click();
+  await expect(lugar).toHaveText('Centro de entretenimiento');
+  await expect(carrusel.locator('[data-lugar-donde]')).toHaveText('para sala');
   await expect(carrusel.locator('[data-num]')).toHaveText('02');
   await expect(carrusel.locator('.diapo.activa')).toHaveAttribute('data-lugar', 'Sala');
-  await carrusel.getByRole('tab', { name: 'Ver Vestidor' }).click();
-  await expect(lugar).toHaveText('Vestidor');
+  await carrusel.getByRole('tab', { name: 'Ver vestier abierto para habitación' }).click();
+  await expect(lugar).toHaveText('Vestier');
 });
 
-for (const [grupo, primero, segundo] of [['servicios', 'Cocinas integrales a medida', 'Clósets y vestidores'], ['ambientes', 'Cocina en L para apartamento', 'Cocina lineal en nogal']]) {
+for (const [grupo, primero, segundo] of [['servicios', 'Cocinas integrales a medida', 'Clósets y vestidores'], ['ambientes', 'Cocina integral en L para apartamento', 'Cocina integral lineal en nogal']]) {
   test(`${grupo}: la tarjeta se abre en ventana flotante, pasa a la siguiente y se cierra`, async ({ page }) => {
     await page.goto(`/#${grupo}`);
     await page.locator(`[data-abrir="${grupo}"][data-i="0"]`).click();
@@ -112,7 +113,8 @@ test('formulario: valida, se llena con teclado y se envía', async ({ page }) =>
   await form.getByLabel('Nombre').fill('Prueba UX Elizabeth');
   await page.keyboard.press('Tab');
   await page.keyboard.type('+57 300 000 0000');
-  await form.getByLabel('Municipio o ciudad').fill('Sabaneta');
+  await form.getByLabel('Correo electrónico').fill('prueba.ux@ejemplo.com');
+  await form.getByLabel('Municipio o ciudad', { exact: true }).selectOption('Sabaneta');
   await form.getByLabel('Tipo de proyecto').selectOption('cocina');
   await form.getByLabel('Cuéntanos brevemente tu proyecto').fill('Cocina de 2,5 m en apartamento VIS, quiero más almacenamiento.');
   await form.getByRole('checkbox').check();
@@ -137,4 +139,29 @@ test('las páginas viejas ya no existen (todo está en una sola página)', async
     const r = await page.goto(ruta);
     expect(r.status() === 404 || new URL(page.url()).pathname === '/', ruta).toBeTruthy();
   }
+});
+
+test('formulario: municipio es una lista; "Otro" pide escribir cuál', async ({ page }) => {
+  await page.goto('/#contacto');
+  const form = page.locator('[data-form]');
+  const sel = form.getByLabel('Municipio o ciudad', { exact: true });
+  const opciones = await sel.locator('option').allTextContents();
+  for (const m of ['Medellín', 'Bello', 'Envigado', 'Itagüí', 'Sabaneta', 'Rionegro', 'La Ceja', 'Guatapé', 'El Retiro']) expect(opciones).toContain(m);
+  expect(opciones.at(-1)).toContain('Otro');
+  await expect(sel.locator('optgroup')).toHaveCount(2);
+  const otro = form.getByLabel('¿Cuál municipio o ciudad?');
+  await expect(otro).toBeHidden();
+  await sel.selectOption('Otro');
+  await expect(otro).toBeVisible();
+  await expect(otro).toHaveAttribute('required', '');
+  await sel.selectOption('Medellín');
+  await expect(otro).toBeHidden();
+  await expect(form.getByLabel('Correo electrónico')).toHaveAttribute('type', 'email');
+});
+
+test('ambientes: primero el mueble y después el lugar', async ({ page }) => {
+  await page.goto('/#ambientes');
+  const nombres = await page.locator('.tarjeta .nombre').allTextContents();
+  for (const n of ['Centro de entretenimiento para sala', 'Clóset para habitación', 'Escritorio flotante para estudio']) expect(nombres).toContain(n);
+  for (const n of nombres) expect(n).not.toMatch(/^(Sala|Habitación|Estudio|Comedor) con/);
 });

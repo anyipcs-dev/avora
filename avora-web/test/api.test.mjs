@@ -2,8 +2,9 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { procesarLead, reiniciarLimite } from '../api/_lib/procesar.js';
+import { armarCorreo, avisarLead } from '../api/_lib/correo.js';
 
-const valido = { nombre: 'Persona de prueba', whatsapp: '+57 300 000 0000', municipio: 'Envigado', tipoProyecto: 'cocina', descripcion: 'Cocina pequeña, quiero más almacenamiento.', aceptaDatos: true };
+const valido = { nombre: 'Persona de prueba', whatsapp: '+57 300 000 0000', correo: 'persona@ejemplo.com', municipio: 'Envigado', tipoProyecto: 'cocina', descripcion: 'Cocina pequeña, quiero más almacenamiento.', aceptaDatos: true };
 const guardados = [];
 const guardar = async (lead, fotos) => { guardados.push({ lead, fotos }); return 'id-' + guardados.length; };
 const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]).toString('base64');
@@ -41,4 +42,37 @@ test('foto PNG válida se acepta; foto falsa se rechaza', async () => {
 test('texto se limpia de < >', async () => {
   await procesarLead({ ...valido, descripcion: 'Hola <b>cocina</b> pequeña ok' }, { ip: '4', guardar });
   assert.ok(!guardados[0].lead.descripcion.includes('<'));
+});
+
+test('se guarda el correo y el municipio "Otro" con su nombre', async () => {
+  const r = await procesarLead({ ...valido, correo: 'Ana@Ejemplo.com', municipio: 'Otro', municipioOtro: 'Santa Fe de Antioquia' }, { ip: 'o', guardar });
+  assert.equal(r.status, 201);
+  assert.equal(guardados[0].lead.correo, 'ana@ejemplo.com');
+  assert.equal(guardados[0].lead.municipioOtro, 'Santa Fe de Antioquia');
+});
+
+test('municipio fuera de la lista o sin correo → 400', async () => {
+  assert.equal((await procesarLead({ ...valido, municipio: 'Cualquier cosa' }, { ip: 'm', guardar })).status, 400);
+  const { correo, ...sinCorreo } = valido;
+  assert.equal((await procesarLead(sinCorreo, { ip: 'c', guardar })).status, 400);
+});
+
+test('después de guardar se envía el aviso; si el correo falla, igual responde 201', async () => {
+  const avisos = [];
+  const r = await procesarLead(valido, { ip: 'n', guardar, notificar: async (lead, id) => avisos.push({ lead, id }) });
+  assert.equal(r.status, 201); assert.equal(avisos.length, 1); assert.equal(avisos[0].id, r.json.id);
+  const r2 = await procesarLead(valido, { ip: 'n2', guardar, notificar: async () => { throw new Error('smtp caído'); } });
+  assert.equal(r2.status, 201);
+});
+
+test('el correo de aviso trae los datos de la persona y escapa HTML', () => {
+  const c = armarCorreo({ ...valido, nombre: 'Ana <b>', whatsapp: '+573001112233', creado: '2026-12-18T00:00:00Z' }, 'abc');
+  assert.match(c.asunto, /Ana <b>/);
+  assert.match(c.texto, /persona@ejemplo\.com/);
+  assert.match(c.texto, /wa\.me\/573001112233/);
+  assert.ok(!c.html.includes('<b>')); assert.ok(c.html.includes('&lt;b&gt;'));
+});
+
+test('sin SMTP configurado el aviso se omite sin error', async () => {
+  assert.equal(await avisarLead({ ...valido, creado: 'x' }, 'id', {}), false);
 });
