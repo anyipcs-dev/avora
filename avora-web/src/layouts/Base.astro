@@ -3,7 +3,6 @@ import '../styles/global.css';
 import Logo from '../components/Logo.astro';
 import Icono from '../components/Icono.astro';
 import { SITIO, NAV } from '../data/sitio.js';
-import { SERVICIOS } from '../data/servicios.js';
 import { enlaceWhatsapp } from '../lib/whatsapp.js';
 
 // ventanas: la página se recorre por pantallas completas (inicio).
@@ -21,7 +20,6 @@ const negocio = {
   sameAs: [SITIO.instagram.url],
   ...(SITIO.whatsapp ? { telephone: `+${SITIO.whatsapp}` } : {}),
 };
-const actual = Astro.url.pathname;
 ---
 <!doctype html>
 <html lang="es-CO" class:list={['no-js', { ventanas }]}>
@@ -55,7 +53,7 @@ const actual = Astro.url.pathname;
           <span class="sr-only">Abrir menú</span><Icono nombre="menu" tam={26} />
         </button>
         <ul id="menu" class="menu" data-menu>
-          {NAV.map((n) => <li><a href={n.href} aria-current={actual.startsWith(n.href) ? 'page' : undefined}>{n.texto}</a></li>)}
+          {NAV.map((n) => <li><a href={n.href} data-seccion={n.href.split('#')[1]}>{n.texto}</a></li>)}
           <li class="menu-cta"><a class="boton boton--primario" href={enlaceWhatsapp()} data-wa="menu" rel="noopener" target={SITIO.whatsapp ? '_blank' : undefined}>Diseña tu espacio</a></li>
         </ul>
       </nav>
@@ -72,12 +70,8 @@ const actual = Astro.url.pathname;
         <p class="peq">Mobiliario a medida para {SITIO.cobertura}.</p>
       </div>
       <div>
-        <h2 class="pie-t">Servicios</h2>
-        <ul>{SERVICIOS.map((s) => <li><a href={`/servicios/${s.slug}/`}>{s.nombre}</a></li>)}</ul>
-      </div>
-      <div>
-        <h2 class="pie-t">AVORA</h2>
-        <ul>{NAV.filter((n) => n.href !== '/servicios/').map((n) => <li><a href={n.href}>{n.texto}</a></li>)}<li><a href="/privacidad/">Tratamiento de datos</a></li></ul>
+        <h2 class="pie-t">Secciones</h2>
+        <ul>{NAV.map((n) => <li><a href={n.href}>{n.texto}</a></li>)}</ul>
       </div>
       <div>
         <h2 class="pie-t">Contacto</h2>
@@ -89,7 +83,7 @@ const actual = Astro.url.pathname;
         </ul>
       </div>
     </div>
-    <div class="contenedor legal"><span>© {new Date().getFullYear()} AVORA · somosavora.com</span><span>Las imágenes marcadas como render son visualizaciones conceptuales, no proyectos instalados.</span></div>
+    <div class="contenedor legal"><span>© {new Date().getFullYear()} AVORA · somosavora.com</span><a href="/#privacidad">Tratamiento de datos</a></div>
   </footer>
 
   <a class="wa-flotante" href={enlaceWhatsapp()} data-wa="flotante" rel="noopener" target={SITIO.whatsapp ? '_blank' : undefined} aria-label="Escríbenos por WhatsApp">
@@ -102,19 +96,30 @@ const actual = Astro.url.pathname;
     escucharWhatsapp();
     const btn = document.querySelector('[data-menu-btn]');
     const menu = document.querySelector('[data-menu]');
-    btn?.addEventListener('click', () => {
-      const abierto = btn.getAttribute('aria-expanded') === 'true';
-      btn.setAttribute('aria-expanded', String(!abierto));
-      menu?.classList.toggle('abierto', !abierto);
-      document.body.style.overflow = abierto ? '' : 'hidden';
+    const alternar = (abrir) => {
+      btn?.setAttribute('aria-expanded', String(abrir));
+      menu?.classList.toggle('abierto', abrir);
+      document.body.style.overflow = abrir ? 'hidden' : '';
+    };
+    btn?.addEventListener('click', () => alternar(btn.getAttribute('aria-expanded') !== 'true'));
+    menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => alternar(false)));
+
+    // Marca en el menú la parte de la página que se está viendo
+    const enlaces = [...document.querySelectorAll('[data-seccion]')];
+    const marcarSeccion = (id) => enlaces.forEach((a) => {
+      const activo = a.dataset.seccion === id;
+      a.classList.toggle('activa', activo);
+      if (activo) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
+    const espia = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) marcarSeccion(e.target.id); }), { rootMargin: '-45% 0px -50% 0px' });
+    ['inicio', ...enlaces.map((a) => a.dataset.seccion)].forEach((id) => { const el = document.getElementById(id); if (el) espia.observe(el); });
     const cab = document.querySelector('[data-cabecera]');
     const marcar = () => cab?.classList.toggle('con-fondo', window.scrollY > 10);
     marcar(); window.addEventListener('scroll', marcar, { passive: true });
     // En el inicio la cabecera se vuelve clara sobre las pantallas oscuras
     const tonos = document.querySelectorAll('[data-tono]');
     if (tonos.length && cab) {
-      const vigila = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) cab.classList.toggle('sobre-oscuro', e.target.dataset.tono === 'oscuro'); }), { rootMargin: '-36px 0px -90% 0px' });
+      const vigila = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { const t = e.target.dataset.tono; cab.classList.toggle('sobre-oscuro', t !== 'claro'); cab.classList.toggle('sobre-imagen', t === 'imagen'); } }), { rootMargin: '-36px 0px -90% 0px' });
       tonos.forEach((t) => vigila.observe(t));
     }
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
@@ -129,11 +134,13 @@ const actual = Astro.url.pathname;
   :global(.ventanas) .cabecera { position: fixed; inset: 0 0 auto; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
   :global(.ventanas) .cabecera.con-fondo:not(.sobre-oscuro) { background: rgba(246, 241, 234, .86); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
   .cabecera.sobre-oscuro { color: var(--marfil); }
+  :global(.ventanas) .cabecera.con-fondo.sobre-oscuro:not(.sobre-imagen) { background: rgba(43, 35, 30, .97); box-shadow: 0 1px 0 rgba(217, 194, 154, .32), 0 14px 34px -16px rgba(0, 0, 0, .75); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  :global(.ventanas) .cabecera.con-fondo:not(.sobre-oscuro) { box-shadow: 0 1px 0 var(--linea); }
   .fila { display: flex; align-items: center; justify-content: space-between; min-height: 84px; }
   .inicio { text-decoration: none; color: inherit; }
   .menu { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 34px; }
   .menu a:not(.boton) { text-decoration: none; font-size: .7rem; font-weight: 500; letter-spacing: .24em; text-transform: uppercase; color: inherit; opacity: .78; padding: 6px 0; border-bottom: 1px solid transparent; transition: opacity .3s, border-color .3s; }
-  .menu a:not(.boton):hover, .menu a[aria-current='page'] { opacity: 1; border-color: var(--champan); }
+  .menu a:not(.boton):hover, .menu a.activa { opacity: 1; border-color: var(--champan); }
   .menu .boton { min-height: 42px; padding: 10px 20px; font-size: .66rem; }
   .sobre-oscuro .menu .boton { background: var(--marfil); color: var(--tinta); }
   .menu-btn { display: none; background: none; border: 0; color: inherit; padding: 8px; cursor: pointer; }
@@ -157,6 +164,7 @@ const actual = Astro.url.pathname;
   .peq { font-size: .9rem; }
   .contacto li { display: flex; gap: 10px; align-items: flex-start; font-size: .95rem; overflow-wrap: anywhere; }
   .contacto :global(svg) { flex: none; margin-top: 4px; color: var(--dorado-mate); }
+  .legal a { color: inherit; }
   .legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 56px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .12); font-size: .82rem; color: #A9A196; }
   .wa-flotante { position: fixed; right: 18px; bottom: 18px; z-index: 50; width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: var(--espresso); color: var(--marfil); box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .5); transition: transform .2s ease; }
   .wa-flotante:hover { transform: scale(1.06); }

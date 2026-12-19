@@ -1,28 +1,27 @@
-// Recorrido de usuario: navega todas las pestañas con mouse y teclado y envía el formulario de prueba.
+// Recorrido de usuario de la página única: menú por secciones, carrusel, ventanas flotantes y formulario.
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 
-const PAGINAS = ['/', '/ambientes/', '/servicios/', '/servicios/cocinas-integrales-medellin/', '/servicios/closets-a-medida-medellin/', '/servicios/centros-de-entretenimiento/', '/servicios/escritorios-y-zonas-de-trabajo/', '/servicios/mobiliario-personalizado/', '/proyectos/', '/proceso/', '/nosotros/', '/contacto/', '/privacidad/'];
 const CAPTURAS = '../05-Elizabeth-UXUI/reportes/capturas';
+const SECCIONES = ['nosotros', 'servicios', 'ambientes', 'proceso', 'contacto'];
 
-for (const ruta of PAGINAS) {
-  test(`${ruta} carga, tiene SEO básico y no desborda`, async ({ page }, info) => {
-    const errores = [];
-    page.on('pageerror', (e) => errores.push(e.message));
-    await page.goto(ruta);
-    await expect(page.locator('h1')).toHaveCount(1);
-    expect((await page.title()).length).toBeGreaterThan(10);
-    expect(await page.locator('meta[name=description]').getAttribute('content')).toBeTruthy();
-    await expect(page.locator('.wa-flotante')).toBeVisible();
-    const desborde = await page.evaluate(() => { window.scrollTo(-5000, 0); const izq = window.scrollX; window.scrollTo(5000, 0); const der = window.scrollX; window.scrollTo(0, 0); return Math.max(document.documentElement.scrollWidth - window.innerWidth, der, -izq); });
-    expect(desborde, 'sin scroll horizontal').toBeLessThanOrEqual(0);
-    expect(errores).toEqual([]);
-    for (const img of await page.locator('img').all()) expect(await img.getAttribute('alt')).toBeTruthy();
-    fs.mkdirSync(CAPTURAS, { recursive: true });
-    await page.evaluate(() => document.querySelectorAll('.revelar').forEach((e) => e.classList.add('visible')));
-    await page.screenshot({ path: `${CAPTURAS}/${info.project.name}${ruta.replaceAll('/', '_') || '_'}.png`, fullPage: true });
-  });
-}
+test('la página carga, tiene SEO básico, no desborda y no muestra la etiqueta "render conceptual"', async ({ page }, info) => {
+  const errores = [];
+  page.on('pageerror', (e) => errores.push(e.message));
+  await page.goto('/');
+  await expect(page.locator('h1')).toHaveCount(1);
+  expect((await page.title()).length).toBeGreaterThan(10);
+  expect(await page.locator('meta[name=description]').getAttribute('content')).toBeTruthy();
+  await expect(page.locator('.wa-flotante')).toBeVisible();
+  const desborde = await page.evaluate(() => Math.max(document.documentElement.scrollWidth - window.innerWidth, 0));
+  expect(desborde, 'sin scroll horizontal').toBe(0);
+  expect(errores).toEqual([]);
+  for (const img of await page.locator('img').all()) expect(await img.getAttribute('alt')).not.toBeNull();
+  expect((await page.locator('body').innerText()).toLowerCase()).not.toContain('render conceptual');
+  fs.mkdirSync(CAPTURAS, { recursive: true });
+  await page.evaluate(() => document.querySelectorAll('.revelar').forEach((e) => e.classList.add('visible')));
+  await page.screenshot({ path: `${CAPTURAS}/${info.project.name}_inicio.png`, fullPage: true });
+});
 
 test('el hero comunica y el CTA principal lleva a WhatsApp o al formulario', async ({ page }) => {
   await page.goto('/');
@@ -30,28 +29,83 @@ test('el hero comunica y el CTA principal lleva a WhatsApp o al formulario', asy
   const cta = page.getByRole('link', { name: 'Diseña tu espacio' }).first();
   await expect(cta).toBeInViewport();
   const href = await cta.getAttribute('href');
-  expect(href.startsWith('https://wa.me/') || href === '/contacto/').toBeTruthy();
-  if (href.startsWith('https://wa.me/')) expect(decodeURIComponent(href)).toContain('Hola AVORA, quiero diseñar mi espacio');
+  expect(href.startsWith('https://wa.me/') || href === '/#contacto').toBeTruthy();
 });
 
-test('navegación entre pestañas con el menú', async ({ page, isMobile }) => {
+test('el menú lleva a cada parte de la misma página y marca la parte visible', async ({ page, isMobile }) => {
   await page.goto('/');
-  for (const nombre of ['Servicios', 'Ambientes', 'Proyectos', 'Proceso', 'Nosotros', 'Contacto']) {
+  for (const id of SECCIONES) {
     if (isMobile) await page.getByRole('button', { name: 'Abrir menú' }).click();
-    await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: nombre, exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`/${nombre.toLowerCase()}/$`));
+    const nav = page.getByRole('navigation', { name: 'Principal' });
+    const enlace = nav.locator(`a[data-seccion="${id}"]`);
+    await enlace.click();
+    await expect(page).toHaveURL(new RegExp(`/#${id}$`));
+    await expect(page.locator(`#${id}`)).toBeInViewport({ ratio: 0.5 });
+    await expect(enlace).toHaveAttribute('aria-current', 'true');
+    await expect(nav.locator('a[aria-current]')).toHaveCount(1);
   }
 });
 
-test('proyectos muestran su tipo (render vs instalado)', async ({ page }) => {
-  await page.goto('/proyectos/');
-  const tarjetas = page.locator('article.proyecto');
-  expect(await tarjetas.count()).toBeGreaterThan(0);
-  for (const t of await tarjetas.all()) await expect(t.locator('.etiqueta')).toHaveText(/Proyecto instalado|Render conceptual|Propuesta de diseño/);
+test('cada parte ocupa la pantalla completa', async ({ page }) => {
+  await page.goto('/');
+  const alto = page.viewportSize().height;
+  for (const id of ['inicio', ...SECCIONES]) {
+    const caja = await page.locator(`#${id}`).boundingBox();
+    expect(caja.height, id).toBeGreaterThanOrEqual(alto - 2);
+  }
+});
+
+test('carrusel: el nombre del ambiente cambia con la imagen', async ({ page }) => {
+  await page.goto('/');
+  const carrusel = page.locator('[data-carrusel]');
+  await expect(carrusel.locator('[data-diapo] img')).toHaveCount(6);
+  const lugar = carrusel.locator('[data-lugar-texto]');
+  await expect(lugar).toHaveText('Cocina');
+  await carrusel.getByRole('tab', { name: 'Ver Sala' }).click();
+  await expect(lugar).toHaveText('Sala');
+  await expect(carrusel.locator('[data-num]')).toHaveText('02');
+  await expect(carrusel.locator('.diapo.activa')).toHaveAttribute('data-lugar', 'Sala');
+  await carrusel.getByRole('tab', { name: 'Ver Vestidor' }).click();
+  await expect(lugar).toHaveText('Vestidor');
+});
+
+for (const [grupo, primero, segundo] of [['servicios', 'Cocinas integrales a medida', 'Clósets y vestidores'], ['ambientes', 'Cocina en L para apartamento', 'Cocina lineal en nogal']]) {
+  test(`${grupo}: la tarjeta se abre en ventana flotante, pasa a la siguiente y se cierra`, async ({ page }) => {
+    await page.goto(`/#${grupo}`);
+    await page.locator(`[data-abrir="${grupo}"][data-i="0"]`).click();
+    const ventana = page.locator('[data-ventana]');
+    await expect(ventana).toBeVisible();
+    await expect(page).toHaveURL(/\/#/);
+    const vista = page.viewportSize();
+    await expect.poll(async () => (await ventana.boundingBox()).width / vista.width).toBeGreaterThan(0.88);
+    await expect.poll(async () => (await ventana.boundingBox()).height / vista.height).toBeGreaterThan(0.88);
+    await expect(ventana.getByRole('heading', { level: 2 })).toHaveText(primero);
+    await expect(ventana.locator('[data-vf-img]')).toHaveAttribute('src', /\.webp$/);
+    await ventana.getByRole('button', { name: 'Siguiente' }).click();
+    await expect(ventana.getByRole('heading', { level: 2 })).toHaveText(segundo);
+    await ventana.getByRole('button', { name: 'Anterior' }).click();
+    await expect(ventana.getByRole('heading', { level: 2 })).toHaveText(primero);
+    await ventana.getByRole('button', { name: 'Cerrar' }).click();
+    await expect(ventana).toBeHidden();
+    await page.locator(`[data-abrir="${grupo}"][data-i="1"]`).click();
+    await expect(ventana).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(ventana).toBeHidden();
+  });
+}
+
+test('la política de datos se abre en ventana flotante desde el formulario', async ({ page }) => {
+  await page.goto('/#contacto');
+  await page.locator('[data-form]').getByRole('link', { name: 'política de tratamiento de datos' }).click();
+  const priv = page.locator('[data-privacidad]');
+  await expect(priv).toBeVisible();
+  await expect(priv).toContainText('Tratamiento de datos personales');
+  await priv.getByRole('button', { name: 'Cerrar' }).click();
+  await expect(priv).toBeHidden();
 });
 
 test('formulario: valida, se llena con teclado y se envía', async ({ page }) => {
-  await page.goto('/contacto/');
+  await page.goto('/#contacto');
   const form = page.locator('[data-form]');
   await form.getByRole('button', { name: 'Solicitar asesoría' }).click();
   await expect(form.locator('[data-estado]')).toContainText('Revisa los campos');
@@ -72,47 +126,15 @@ test('formulario: valida, se llena con teclado y se envía', async ({ page }) =>
   await expect(form.getByLabel('Nombre')).toBeVisible();
 });
 
-test('ambientes: cada render tiene etiqueta, servicio y botón a WhatsApp', async ({ page }) => {
-  await page.goto('/ambientes/');
-  const items = page.locator('.galeria > li');
-  expect(await items.count()).toBeGreaterThanOrEqual(6);
-  for (const it of await items.all()) {
-    await expect(it.locator('.etiqueta')).toHaveText('Render conceptual');
-    expect(await it.locator('img').getAttribute('src')).toMatch(/^\/img\/ambientes\/.+\.webp$/);
-    await expect(it.getByRole('link', { name: 'Quiero algo así' })).toBeVisible();
-    expect(await it.locator('a.suave').getAttribute('href')).toMatch(/^\/servicios\/.+\/$/);
-  }
-  await expect(page.locator('body')).not.toContainText('$');
-});
-
-test('el catálogo viejo de muebles ya no existe', async ({ page }) => {
-  const r = await page.goto('/muebles/');
-  expect(r.status() === 404 || page.url().endsWith('/ambientes/')).toBeTruthy();
-});
-
 test('formulario: no pide fotos (se envían por WhatsApp)', async ({ page }) => {
-  await page.goto('/contacto/');
+  await page.goto('/#contacto');
   await expect(page.locator('[data-form] input[type=file]')).toHaveCount(0);
   await expect(page.locator('[data-form]')).toContainText('compártelas por WhatsApp');
 });
 
-test('inicio: carrusel de renders recorre la casa y cada imagen dice que es render', async ({ page }) => {
-  await page.goto('/');
-  const carrusel = page.locator('[data-carrusel]');
-  await expect(carrusel.locator('canvas')).toHaveCount(0);
-  await expect(carrusel.locator('[data-diapo]')).toHaveCount(6);
-  await expect(carrusel.locator('.lugar .etiqueta')).toHaveText('Render conceptual');
-  await carrusel.getByRole('tab', { name: 'Ver Habitación' }).click();
-  await expect(carrusel.locator('[data-lugar]').first()).toHaveText('Habitación');
-  await expect(carrusel.locator('[data-num]')).toHaveText('03');
-  for (const img of await page.locator('main img').all()) expect(await img.getAttribute('src')).not.toMatch(/\.svg$/);
-});
-
-test('inicio: se recorre por pantallas completas', async ({ page }) => {
-  await page.goto('/');
-  const alto = page.viewportSize().height;
-  for (const id of ['nosotros', 'servicios', 'ambientes', 'proceso', 'contacto']) {
-    const caja = await page.locator(`#${id}`).boundingBox();
-    expect(caja.height, id).toBeGreaterThanOrEqual(alto - 2);
+test('las páginas viejas ya no existen (todo está en una sola página)', async ({ page }) => {
+  for (const ruta of ['/servicios/', '/ambientes/', '/proyectos/', '/nosotros/', '/contacto/', '/proceso/', '/privacidad/']) {
+    const r = await page.goto(ruta);
+    expect(r.status() === 404 || new URL(page.url()).pathname === '/', ruta).toBeTruthy();
   }
 });

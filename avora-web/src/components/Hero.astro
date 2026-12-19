@@ -5,7 +5,7 @@ import { SITIO } from '../data/sitio.js';
 import { CARRUSEL } from '../data/renders.js';
 const total = String(CARRUSEL.length).padStart(2, '0');
 ---
-<section class="hero ventana" data-tono="oscuro" aria-roledescription="carrusel" aria-label="Recorrido por la casa en renders" data-carrusel>
+<section class="hero ventana" id="inicio" data-tono="imagen" aria-roledescription="carrusel" aria-label="Recorrido por la casa en renders" data-carrusel>
   <ul class="diapos">
     {CARRUSEL.map((r, i) => (
       <li class:list={['diapo', { activa: i === 0 }]} aria-hidden={i === 0 ? undefined : 'true'} data-diapo data-lugar={r.lugar}>
@@ -27,7 +27,7 @@ const total = String(CARRUSEL.length).padStart(2, '0');
     </div>
 
     <div class="control">
-      <p class="lugar"><span data-lugar>{CARRUSEL[0].lugar}</span><span class="etiqueta">Render conceptual</span></p>
+      <p class="lugar" aria-live="polite"><span data-lugar-texto>{CARRUSEL[0].lugar}</span></p>
       <div class="barras" role="tablist" aria-label="Elegir ambiente">
         {CARRUSEL.map((r, i) => (
           <button type="button" role="tab" class:list={['barra', { activa: i === 0 }]} aria-selected={i === 0 ? 'true' : 'false'} aria-label={`Ver ${r.lugar}`} data-ir={i}><span></span></button>
@@ -44,7 +44,7 @@ const total = String(CARRUSEL.length).padStart(2, '0');
   if (raiz) {
     const diapos = [...raiz.querySelectorAll('[data-diapo]')];
     const barras = [...raiz.querySelectorAll('[data-ir]')];
-    const lugar = raiz.querySelector('[data-lugar]');
+    const lugar = raiz.querySelector('[data-lugar-texto]');
     const num = raiz.querySelector('[data-num]');
     const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const ESPERA = 6500;
@@ -92,7 +92,6 @@ const total = String(CARRUSEL.length).padStart(2, '0');
   .antetitulo { color: var(--champan-claro); }
   .control { display: grid; gap: 14px; min-width: 260px; }
   .lugar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0; font-family: var(--serif); font-style: italic; font-size: 1.6rem; }
-  .lugar .etiqueta { font-style: normal; background: rgba(246, 241, 234, .14); }
   .barras { display: flex; gap: 8px; }
   .barra { flex: 1; height: 22px; padding: 0; background: none; border: 0; cursor: pointer; display: flex; align-items: center; }
   .barra span { display: block; width: 100%; height: 1px; background: rgba(246, 241, 234, .35); position: relative; overflow: hidden; }

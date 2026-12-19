@@ -20,7 +20,7 @@ const { tipo = '' } = Astro.props;
     <label class="ancho">Cuéntanos brevemente tu proyecto<textarea name="descripcion" rows="4" required minlength="10" maxlength="1200" placeholder="¿Qué espacio quieres transformar? Medidas aproximadas, estilo que te gusta, lo que necesitas guardar…"></textarea></label>
     <p class="nota ancho">¿Tienes fotos de tu espacio? Después de enviar, compártelas por WhatsApp y las revisamos contigo.</p>
     <label class="trampa" aria-hidden="true">Empresa<input name="empresa" tabindex="-1" autocomplete="off" /></label>
-    <label class="check ancho"><input type="checkbox" name="aceptaDatos" required /> <span>Autorizo a AVORA a usar mis datos para contactarme sobre mi proyecto, según la <a href="/privacidad/">política de tratamiento de datos</a>.</span></label>
+    <label class="check ancho"><input type="checkbox" name="aceptaDatos" required /> <span>Autorizo a AVORA a usar mis datos para contactarme sobre mi proyecto, según la <a href="/#privacidad">política de tratamiento de datos</a>.</span></label>
   </div>
   <button class="boton boton--primario" type="submit">Solicitar asesoría</button>
   <p class="estado" role="status" aria-live="polite" data-estado></p>
@@ -87,12 +87,12 @@ const { tipo = '' } = Astro.props;
 </script>
 
 <style>
-  .formulario { background: var(--blanco); border: 1px solid var(--linea); border-radius: 20px; padding: clamp(20px, 4vw, 40px); box-shadow: var(--sombra); }
+  .formulario { background: var(--marfil); color: var(--tinta); border: 0; border-radius: var(--radio); padding: clamp(20px, 4vw, 40px); box-shadow: var(--sombra); }
   .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 24px; }
   .ancho { grid-column: 1 / -1; }
   @media (max-width: 640px) { .campos { grid-template-columns: 1fr; } }
   label { display: grid; gap: 8px; font-size: .88rem; font-weight: 500; color: var(--grafito); }
-  input, select, textarea { width: 100%; font: 400 1rem var(--fuente); color: var(--grafito); background: var(--blanco-calido); border: 1px solid var(--linea); border-radius: 10px; padding: 13px 14px; min-height: 50px; }
+  input, select, textarea { width: 100%; font: 400 1rem var(--fuente); color: var(--grafito); background: var(--blanco); border: 1px solid var(--linea); border-radius: var(--radio); padding: 13px 14px; min-height: 50px; }
   textarea { resize: vertical; }
   .nota { margin: 0; font-size: .88rem; color: var(--grafito-suave); }
   .revisado :invalid { border-color: #B5523B; }

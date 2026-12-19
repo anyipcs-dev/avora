@@ -23,6 +23,6 @@ Producto: `avora-web/` (web de somosavora.com). Sala 3D del equipo: `sala-cafe/`
 3. **Scrum con café.** Cada agente escribe su daily en `<su carpeta>/reportes/AAAA-MM-DD.md` con: ☕ Ayer · Hoy · Bloqueos · Aprendizajes.
 4. **Memoria.** Todo aprendizaje o decisión reutilizable se guarda con el MCP `memoria` (herramienta `guardar_nota`) para que aparezca en Obsidian.
 5. **No inventar datos de AVORA.** Nada de testimonios, clientes, proyectos instalados, certificaciones ni años de experiencia. Lo que falte se marca `PROVISIONAL` y se pregunta a Reina Isabel, que lo escala al dueño por Telegram.
-6. **Renders ≠ instalaciones.** Todo proyecto lleva `tipo: instalado | render-conceptual | propuesta` y una etiqueta visible.
+6. **Renders ≠ instalaciones.** Un render nunca se presenta como proyecto instalado ni como trabajo para un cliente. Decisión del dueño (2026-12-18): los renders de ambientes se muestran sin etiqueta visible de "render conceptual". Si algún día se publican proyectos instalados, se distinguen claramente de los renders.
 7. **Credenciales.** Ningún agente escribe contraseñas, tokens ni claves en formularios ni en el chat. Los secretos viven solo en `.env` (nunca se suben a git). Los logins (firebase, gh, vercel, ChatGPT, Canva) los hace el dueño.
 8. **Contratos.** Front, back y base de datos solo intercambian datos que cumplan los JSON Schema de `03-Catherin-APIs/contratos/`.
